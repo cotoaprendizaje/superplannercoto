@@ -12293,3 +12293,56 @@ button.mat-ct:hover {
 .pb-cuenta.pb-espera.mal {
   --tono: #d71e50;
 }
+
+/* ===== Herramientas de la tarjeta (Claude, HTML, Storyline…) =====
+   Más callada que el tipo: contorno gris, sin color propio. Es un dato para
+   filtrar y contar, no lo primero que se mira. */
+.herr-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.kcard-top {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.herr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.herr-chip {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.herr-chip:hover {
+  border-color: var(--coto-blue);
+  color: var(--ink);
+}
+.herr-chip.on {
+  background: color-mix(in srgb, var(--coto-blue) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--coto-blue) 45%, transparent);
+  color: var(--ink);
+}
+.herr-chip:focus-visible {
+  outline: 2px solid var(--coto-blue);
+  outline-offset: 2px;
+}
+.herr-fld {
+  margin: 4px 0 10px;
+}

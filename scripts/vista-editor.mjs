@@ -80,7 +80,7 @@ const EJEMPLO = `<script>
   var sembrar = setInterval(function () {
     if (!listo()) return;
     clearInterval(sembrar);
-    if (!localStorage.getItem("revision.sembrado.v1")) {
+    if (!localStorage.getItem("revision.sembrado.v2")) {
       var F = [
         ["Uso de Sucursales 3", "no-alimentos", "finalizado", ["gasti", "flor"], "", ""],
         ["Seguridad alimentaria", "control-de-calidad", "finalizado", ["gasti", "flor"], "", ""],
@@ -88,10 +88,10 @@ const EJEMPLO = `<script>
         ["Cardiovascular", "servicio-medico", "finalizado", ["gasti", "flor"], "", ""],
         ["Surtido sin Venta", "salon", "en-revision", ["dami", "gasti"], "Esperar ok del sector → publicar masivo", "Sebastián Jaime"],
         ["Pedidos de PLU set a Compras", "no-alimentos", "en-revision", ["dami", "flor"], "Esperar ok del sector → publicar masivo", "Gustavo"],
-        ["Impresión de obleas de precios", "salon", "con-claude", ["dami"], "Pasarlo por Claude → armar el curso", ""],
-        ["Hábitos saludables", "servicio-medico", "diseno-listo", ["gasti", "flor", "vane"], "Exportar en el nuevo formato → armar con Claude → publicar", "Silvana Tucker", true],
-        ["Sistema de Liquidación", "no-alimentos", "diseno-listo", ["gasti", "dami"], "Esperar ok del PDF → exportar → armar con Claude → publicar", "Gustavo"],
-        ["Conociendo al cliente", "atencion-al-cliente", "en-desarrollo", ["vane", "gasti"], "Actualización al diseño nuevo", ""],
+        ["Impresión de obleas de precios", "salon", "en-desarrollo", ["dami"], "Armar el curso → validar con el sector", "", false, ["Claude"]],
+        ["Hábitos saludables", "servicio-medico", "en-desarrollo", ["gasti", "flor", "vane"], "Exportar en el nuevo formato → producir → publicar", "Silvana Tucker", true, ["Storyline", "Claude"]],
+        ["Sistema de Liquidación", "no-alimentos", "en-desarrollo", ["gasti", "dami"], "Esperar ok del PDF → producir → publicar", "Gustavo", false, ["PDF", "HTML del equipo"]],
+        ["Conociendo al cliente", "atencion-al-cliente", "en-desarrollo", ["vane", "gasti"], "Actualización al diseño nuevo", "", false, ["HTML del equipo"]],
         ["Prevención de LA/FT/FP", "tci", "en-desarrollo", ["vane"], "Actualización del curso", ""],
         ["Código de Ética", "recursos-humanos", "en-desarrollo", ["vane", "flor"], "", ""],
         ["Mantenimiento de Ulma", "mantenimiento", "stand-by", ["flor"], "En pausa", ""],
@@ -103,6 +103,7 @@ const EJEMPLO = `<script>
         var t = newCard("curso", f[0], { estado: f[2], sectores: [f[1]] });
         t.responsable = f[3][0]; t.asignados = f[3].slice(1);
         t.proximoPaso = f[4]; t.aprobacion = f[5]; t.aprobado = !!f[6]; t.checklist = [];
+        t.herramientas = f[7] || [];
         state.cards.push(t);
       });
       var em = { vivi: "🦉", dami: "🦊", vane: "🌵", eve: "🎬", flor: "🌸", gasti: "🎮" };
@@ -123,7 +124,7 @@ const EJEMPLO = `<script>
       state.mailSinEquipo = "";
       enterAs("Dami", "dami");
       touch();
-      try { localStorage.setItem("revision.sembrado.v1", "1"); } catch (e) {}
+      try { localStorage.setItem("revision.sembrado.v2", "1"); } catch (e) {}
       state.view = "plannerb";
       render();
       if (typeof showBanner === "function") showBanner();

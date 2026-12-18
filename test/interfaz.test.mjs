@@ -1637,9 +1637,9 @@ console.log("\nplanner B, el 1 y el 2, perfiles");
 const pbA = await page.evaluate(() => {
   closeModal();
   ((state.filters = { persona: "", tipo: "", sector: "", estado: "", texto: "", cursoEstado: "" }), (state.mis = false), (state.quick = ""));
-  const a = newCard("libre", "ZZ Uno es Flor", { estado: "diseno-listo" }),
+  const a = newCard("libre", "ZZ Uno es Flor", { estado: "en-desarrollo" }),
     b = newCard("libre", "ZZ Uno es Gasti", { estado: "pendiente" }),
-    c = newCard("libre", "ZZ Gasti en acción", { estado: "con-claude" });
+    c = newCard("libre", "ZZ Gasti en acción", { estado: "en-desarrollo" });
   ((a.responsable = "flor"), (a.asignados = ["gasti"]), (b.responsable = "gasti"), (c.responsable = "gasti"), state.cards.push(a, b, c));
   ((state.view = "kanban"), render());
   const columnas = document.querySelectorAll(".kanban .kcol").length;
@@ -1669,7 +1669,7 @@ const pbA = await page.evaluate(() => {
     a: a.id,
   };
 });
-check("el Planner de siempre tiene las 7 etapas", pbA.columnas === 7, pbA);
+check("el Planner de siempre tiene las 5 etapas", pbA.columnas === 5, pbA);
 check("Planner B: Publicado arriba y Próximo a desarrollar abajo", pbA.lineaArriba && pbA.proximosAbajo, pbA);
 const pub = await page.evaluate(async () => {
   const hace = (n) => isoOf(new Date(Date.now() - n * 86400000));
@@ -1704,7 +1704,7 @@ const pub = await page.evaluate(async () => {
   closePanel();
   ((nueva.estado = "pendiente"), (vieja.estado = "pendiente"), (retocada.estado = "pendiente"), (conRastro.estado = "pendiente"));
   // Al pasarla a Publicado queda sellada con la fecha de hoy.
-  const t = newCard("libre", "ZZ Recién publicada", { estado: "con-claude" });
+  const t = newCard("libre", "ZZ Recién publicada", { estado: "en-desarrollo" });
   (state.cards.push(t), moverTarjetaAEstado(t, "finalizado"));
   const sello = t.publicadaEl === todayISO();
   (moverTarjetaAEstado(t, "pendiente"));
@@ -1796,6 +1796,65 @@ const stickers = await page.evaluate(() => {
 });
 check("cada tarjeta lleva su tipo como cartelito, en los dos Planners", stickers.k && stickers.b && stickers.video, stickers);
 
+// ── Etapas neutrales: «En producción» + Herramientas ──
+const etapas = await page.evaluate(() => {
+  const cc = newCard("libre", "ZZE Estaba con Claude", {}),
+    dl = newCard("libre", "ZZE Estaba en diseño listo", {});
+  ((cc.estado = "con-claude"), (dl.estado = "diseno-listo"), (dl.checklist = [{ id: "x1", text: "Maqueta", done: true }]));
+  state.cards.push(cc, dl);
+  const movidas = migrarEtapasViejas();
+  const r = {
+    movidas,
+    nombres: ESTADOS.map((e) => e.nombre),
+    cc: { estado: cc.estado, herr: herramientasDe(cc) },
+    dl: { estado: dl.estado, exportar: dl.checklist.some((i) => i.text === "Exportar" && !i.done) },
+    enAccion: (() => ((cc.responsable = "flor"), enAccion(cc) === "flor"))(),
+  };
+  // En la ficha se prende y apaga una herramienta, y el filtro la encuentra.
+  openDetail(dl.id);
+  document.querySelector('#panel .herr-chip[data-h="Storyline"]').click();
+  r.prendida = herramientasDe(dl).includes("Storyline");
+  closePanel();
+  ((state.view = "kanban"), (state.filters = { persona: "", tipo: "", sector: "", estado: "", texto: "", cursoEstado: "", herramienta: "Storyline" }), render());
+  r.filtro = kanbanCards().map((c) => c.titulo);
+  r.tag = !!document.querySelector('.kcard[data-id="' + dl.id + '"] .herr-tag');
+  ((state.filters.herramienta = ""), render());
+  // Las tarjetas nuevas de curso no nombran herramientas.
+  const nueva = newCard("curso", "ZZE Curso nuevo", {});
+  r.plantilla = (nueva.checklist || []).map((i) => i.text).join("|");
+  [cc, dl].forEach((c) => (c.activo = false));
+  return r;
+});
+check("las etapas son 5 y la del medio es «En producción»", etapas.nombres.length === 5 && etapas.nombres.includes("En producción") && !etapas.nombres.some((n) => /Claude|Diseño listo/.test(n)), etapas);
+check("lo que estaba «Con Claude» pasa a En producción con la herramienta Claude", etapas.movidas >= 2 && etapas.cc.estado === "en-desarrollo" && etapas.cc.herr.includes("Claude") && etapas.enAccion, etapas);
+check("lo que estaba en «Diseño listo» pasa con el paso «Exportar» sin tildar", etapas.dl.estado === "en-desarrollo" && etapas.dl.exportar, etapas);
+check("la herramienta se elige en la ficha, se ve en la tarjeta y se filtra", etapas.prendida && etapas.tag && etapas.filtro.includes("ZZE Estaba en diseño listo") && !etapas.filtro.includes("ZZE Estaba con Claude"), etapas);
+check("un curso nuevo nace sin Storyline ni Claude en sus pasos", etapas.plantilla && !/Storyline|Claude/.test(etapas.plantilla), etapas);
+
+// ── El aviso del respaldo cuenta también el automático ──
+const respaldo = await page.evaluate(() => {
+  const antes = { auto: state.respaldoAuto, mano: state.ultimoExport, user: state.userId };
+  state.userId = ADMIN_POR_DEFECTO;
+  const hace = (d) => new Date(Date.now() - d * 86400000).toISOString();
+  state.ultimoExport = 0;
+  state.respaldoAuto = resumirCorridasRespaldo([
+    { status: "completed", conclusion: "success", created_at: hace(2), updated_at: hace(2) },
+    { status: "completed", conclusion: "failure", created_at: hace(9), updated_at: hace(9) },
+  ]);
+  const anda = respaldoAvisoHTML();
+  state.respaldoAuto = resumirCorridasRespaldo([
+    { status: "completed", conclusion: "failure", created_at: hace(1) },
+    { status: "completed", conclusion: "failure", created_at: hace(8) },
+  ]);
+  const falla = respaldoAvisoHTML();
+  state.ultimoExport = Date.now() - 86400000;
+  const fallaConMano = respaldoAvisoHTML();
+  ((state.respaldoAuto = antes.auto), (state.ultimoExport = antes.mano), (state.userId = antes.user));
+  return { anda, falla, fallaConMano };
+});
+check("si el respaldo automático anda, Inicio no asusta", respaldo.anda === "", respaldo);
+check("si falla, Inicio lo dice aunque haya uno bajado a mano", /fallando \(2 corridas seguidas\)/.test(respaldo.falla) && /fallando/.test(respaldo.fallaConMano) && /bajado a mano/.test(respaldo.fallaConMano), respaldo);
+
 // ── Hace cuánto está en test ──
 const enTest = await page.evaluate(() => {
   const hace = (n) => isoOf(new Date(Date.now() - n * 86400000));
@@ -1878,12 +1937,12 @@ const ordTrasMover = await ordTitulos('.kcol-body[data-estado="en-desarrollo"] .
 await page.evaluate(() => ((state.view = "plannerb"), render()));
 const ordEnB = await ordTitulos("#pb-en-desarrollo .pb-fila");
 // En el Planner B también se arrastra, y a otra etapa.
-const filaRev = await page.evaluate(() => [...document.querySelectorAll("#pb-diseno-listo .pb-fila")].pop().dataset.id);
+const filaRev = await page.evaluate(() => [...document.querySelectorAll("#pb-en-revision .pb-fila")].pop().dataset.id);
 await arrastrar('.pb-fila[data-id="' + idA + '"]', '.pb-fila[data-id="' + filaRev + '"]');
 await page.waitForTimeout(200);
 const ordOtra = await page.evaluate((id) => {
   const t = state.cards.find((c) => c.id === id);
-  const filas = [...document.querySelectorAll("#pb-diseno-listo .pb-fila")].map((f) => f.dataset.id);
+  const filas = [...document.querySelectorAll("#pb-en-revision .pb-fila")].map((f) => f.dataset.id);
   return { estado: t.estado, primera: filas[filas.length - 2] === id, sort: state.sort };
 }, idA);
 await page.evaluate(() => state.cards.filter((c) => /^ZZO /.test(c.titulo)).forEach((c) => (c.activo = false)));
@@ -1891,7 +1950,7 @@ const orden = { ordInicial, colTitulos, ordTrasMover, ordEnB, ordOtra };
 check("cada columna arranca en orden alfabético", ordInicial.join() === "ZZO Árbol,ZZO Barco,ZZO Cigüeña" && colTitulos.every((t, i, l) => !i || l[i - 1].localeCompare(t, "es", { sensitivity: "base", numeric: true }) <= 0), orden);
 check("arrastrando una tarjeta queda donde se la suelta", ordTrasMover.join() === "ZZO Cigüeña,ZZO Árbol,ZZO Barco", orden);
 check("el Planner B muestra el mismo orden", ordEnB.join() === "ZZO Cigüeña,ZZO Árbol,ZZO Barco", orden);
-check("en el Planner B se arrastra también, incluso a otra etapa", ordOtra.estado === "diseno-listo" && ordOtra.primera && ordOtra.sort === "manual", orden);
+check("en el Planner B se arrastra también, incluso a otra etapa", ordOtra.estado === "en-revision" && ordOtra.primera && ordOtra.sort === "manual", orden);
 
 // ── La regla de las etapas: en espera nadie está en acción ──
 const reglas = await page.evaluate(() => {
@@ -1903,7 +1962,7 @@ const reglas = await page.evaluate(() => {
   const nota = (document.querySelector("#panel .eqo-nota") || {}).textContent || "";
   closePanel();
   const resto = ["pendiente", "stand-by", "finalizado"].map((e) => ((t.estado = e), mine(t) || enAccion(t) !== ""));
-  t.estado = "con-claude";
+  t.estado = "en-desarrollo";
   const trabajando = { mine: mine(t), accion: enAccion(t), tag: enAccionTagHTML(t) !== "" };
   // Tarjeta vieja: alguien en asignados pero sin responsable guardado.
   const vieja = newCard("libre", "ZZ tarjeta vieja", { estado: "en-desarrollo" });
@@ -1962,7 +2021,7 @@ const repTab = await page.evaluate(() => {
   ((state.filters.persona = ""), (state.view = "reportes"), render());
   return { filas, etapas, tras };
 });
-check("Reportes: «Cada uno» cuenta en acción y esperando con la regla del Planner", repTab.filas.length > 0 && repTab.filas.every((f) => f.ok) && repTab.etapas === 6, repTab);
+check("Reportes: «Cada uno» cuenta en acción y esperando con la regla del Planner", repTab.filas.length > 0 && repTab.filas.every((f) => f.ok) && repTab.etapas === 4, repTab);
 check("y tocar una persona lleva al Planner B filtrado", repTab.tras.view === "plannerb" && repTab.tras.persona === "flor", repTab);
 check("una tarjeta vieja con asignados y sin responsable pasa a tener al primero", reglas.vieja.r === "vane" && reglas.vieja.a.join() === "gasti" && reglas.vieja.n >= 1, reglas);
 const perfil = await page.evaluate(async () => {
@@ -2071,7 +2130,7 @@ await page.click("#chatBtn");
 // Arranca en Movimientos: lo que se movió en el tablero, sin que nadie avise.
 const novedades = await page.evaluate(() => {
   const t = state.cards.find((c) => /^ZZ /.test(c.titulo) && !isInventory(c)) || boardCards()[0];
-  moverTarjetaAEstado(t, t.estado === "con-claude" ? "en-revision" : "con-claude");
+  moverTarjetaAEstado(t, t.estado === "en-revision" ? "en-desarrollo" : "en-revision");
   render();
   return {
     tab: document.querySelector("#chatTabMov").classList.contains("on"),

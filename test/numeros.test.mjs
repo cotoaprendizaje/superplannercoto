@@ -214,7 +214,7 @@ const pulso = await page.evaluate(async () => {
   const enPlanner = [...document.querySelectorAll(".kcol-count")].map((el) => +el.textContent);
   return { enInicio, enPlanner, etapas: ESTADOS.length };
 });
-(check("el pulso tiene un número por etapa", pulso.enInicio.length === pulso.etapas && pulso.etapas === 7, pulso),
+(check("el pulso tiene un número por etapa", pulso.enInicio.length === pulso.etapas && pulso.etapas === 5, pulso),
   check(
     "cada número del pulso da lo mismo que su columna del Planner",
     pulso.enInicio.length === pulso.enPlanner.length &&

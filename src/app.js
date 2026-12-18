@@ -1809,29 +1809,19 @@ const ESTADOS = [
       soft: "#F2F4F8",
       ink: "#4F5868",
     },
+    // Diciembre 2026: «Diseño en desarrollo», «Diseño listo – falta
+    // exportar» y «En desarrollo con Claude» se juntaron en «En producción».
+    // Las etapas dicen cuánto avanzó el trabajo, no con qué se hace: con qué
+    // se hace es el campo Herramientas de la tarjeta (ver HERRAMIENTAS). Las
+    // tarjetas de las dos etapas que se fueron se mudan solas al cargar
+    // (ver migrarEtapasViejas).
     {
       id: "en-desarrollo",
-      nombre: "Diseño en desarrollo",
-      corto: "Diseñando",
+      nombre: "En producción",
+      corto: "En producción",
       dot: "#D2652A",
       soft: "#FBEADF",
       ink: "#94401A",
-    },
-    {
-      id: "diseno-listo",
-      nombre: "Diseño listo – falta exportar",
-      corto: "Diseño listo",
-      dot: "#C28A00",
-      soft: "#FBF2D5",
-      ink: "#7A5800",
-    },
-    {
-      id: "con-claude",
-      nombre: "En desarrollo con Claude",
-      corto: "Con Claude",
-      dot: "#7A4FC4",
-      soft: "#EFE8FA",
-      ink: "#5E3AA0",
     },
     {
       id: "en-revision",
@@ -2059,13 +2049,14 @@ function toSector(categoria) {
 }
 const TEMPLATES = {
     curso: {
-      fases: ["Guion", "Diseño visual", "Producción Storyline", "Revisión", "Publicación"],
+      // Sin nombrar herramientas: con qué se arma va en Herramientas.
+      fases: ["Guion", "Diseño visual", "Desarrollo", "Revisión", "Publicación"],
       checklist: [
         "Brief aprobado",
         "Objetivos de aprendizaje",
         "Guion validado",
         "Maqueta visual",
-        "Montaje Storyline",
+        "Desarrollo del curso",
         "Alta en Moodle",
       ],
     },
@@ -3393,7 +3384,7 @@ function isInventory(tarjeta) {
 }
 // Las etapas en las que alguien está trabajando la tarjeta: ni esperando
 // turno, ni publicada, ni en pausa.
-const ESTADOS_EN_CURSO = ["en-desarrollo", "diseno-listo", "con-claude", "en-revision"];
+const ESTADOS_EN_CURSO = ["en-desarrollo", "en-revision"];
 function estadoDe(id) {
   return (
     ESTADOS.find((e) => e.id === id) || { id, nombre: id || "", corto: id || "", dot: "#999", soft: "#EEF0F3", ink: "#4A5160" }
@@ -3411,10 +3402,10 @@ function segundo(tarjeta) {
 // LA REGLA de todo el Planner (los dos): "en acción" está solo el primero de
 // la fila, y solo mientras la tarjeta se está trabajando. En Próximo a
 // desarrollar todavía no arrancó; en En test se espera la aprobación del
-// sector; en Stand by está en pausa; En línea ya salió. En esas etapas nadie
+// sector; en Stand by está en pausa; Publicado ya salió. En esas etapas nadie
 // está en acción: todos esperan. Lo pendiente de cada persona (su campana, Mi
 // semana, Carga del equipo, la etiqueta ⚡) es SOLO lo que tiene en acción.
-const ESTADOS_EN_ACCION = ["en-desarrollo", "diseno-listo", "con-claude"];
+const ESTADOS_EN_ACCION = ["en-desarrollo"];
 function enAccion(tarjeta) {
   return ESTADOS_EN_ACCION.includes(tarjeta.estado) ? equipoDe(tarjeta)[0] || "" : "";
 }
@@ -3429,6 +3420,69 @@ const SIN_ACCION_PORQUE = {
 // guardado. Se veían "Sin responsable" aunque la ficha mostrara a alguien
 // primero. El primero de la lista pasa a ser el responsable, como dice la
 // ficha. Devuelve cuántas tarjetas se acomodaron.
+// ===== Herramientas =====
+// Con qué se hace el trabajo. Antes estaba metido en las etapas («En
+// desarrollo con Claude»), y un video o un curso armado en otra herramienta
+// no tenía dónde ir. Ahora es un dato de la tarjeta: puede ser más de una.
+const HERRAMIENTAS = [
+  "HTML del equipo",
+  "Claude",
+  "Storyline",
+  "After Effects / Premiere",
+  "Illustrator / Photoshop",
+  "Moodle",
+  "PDF",
+  "Otra",
+];
+function herramientasDe(tarjeta) {
+  return Array.isArray(tarjeta.herramientas) ? tarjeta.herramientas.filter(Boolean) : [];
+}
+// En la ficha: una fila de chips que se prenden y apagan (puede ser más de una).
+function herramientasFldHTML(tarjeta) {
+  const tiene = herramientasDe(tarjeta);
+  return (
+    '<div class="fld herr-fld"><label>Herramientas</label><div class="herr-chips">' +
+    [...HERRAMIENTAS, ...tiene.filter((h) => !HERRAMIENTAS.includes(h))]
+      .map(
+        (h) =>
+          '<button type="button" class="herr-chip' +
+          (tiene.includes(h) ? " on" : "") +
+          '" data-action="herr:toggle" data-h="' +
+          esc(h) +
+          '" aria-pressed="' +
+          tiene.includes(h) +
+          '">' +
+          esc(h) +
+          "</button>",
+      )
+      .join("") +
+    "</div></div>"
+  );
+}
+function herramientasTagsHTML(tarjeta) {
+  return herramientasDe(tarjeta)
+    .map((h) => '<span class="herr-tag" title="Herramienta">' + esc(h) + "</span>")
+    .join("");
+}
+// Las tarjetas que quedaron en las dos etapas que se fueron pasan a «En
+// producción». Las de «Con Claude» se llevan la herramienta Claude; las de
+// «Diseño listo – falta exportar», un paso «Exportar» sin tildar (si no lo
+// tenían), que era justo lo que esa etapa decía. Corre en cada carga y en cada
+// mezcla con lo remoto, por si una pestaña vieja todavía las deja ahí.
+// Devuelve cuántas movió.
+function migrarEtapasViejas() {
+  let n = 0;
+  state.cards.forEach((t) => {
+    if (t.estado !== "con-claude" && t.estado !== "diseno-listo") return;
+    if (t.estado === "con-claude" && !herramientasDe(t).includes("Claude")) t.herramientas = [...herramientasDe(t), "Claude"];
+    if (t.estado === "diseno-listo" && !(t.checklist || []).some((i) => /export/i.test(i.text || ""))) {
+      t.checklist = t.checklist || [];
+      t.checklist.push({ id: uid(), text: "Exportar", done: false });
+    }
+    ((t.estado = "en-desarrollo"), delete t.orden, n++);
+  });
+  return n;
+}
 function normalizarEquipos() {
   let n = 0;
   state.cards.forEach((t) => {
@@ -4866,6 +4920,7 @@ function passBoard(tarjeta) {
   if (state.quick && !quickPass(tarjeta, state.quick)) return false;
   if (tarjeta2.persona && !participa(tarjeta, tarjeta2.persona)) return false;
   if (tarjeta2.tipo && tarjeta.tipo !== tarjeta2.tipo) return false;
+  if (tarjeta2.herramienta && !herramientasDe(tarjeta).includes(tarjeta2.herramienta)) return false;
   if (tarjeta2.sector && !(tarjeta.sectores || []).includes(tarjeta2.sector)) return false;
   if (tarjeta2.estado && tarjeta.estado !== tarjeta2.estado) return false;
   if (tarjeta2.texto && !cardCoincideTexto(tarjeta, tarjeta2.texto)) return false;
@@ -5094,6 +5149,10 @@ function renderFilters() {
         .map((arg) => fn(arg, allTipos()[arg].nombre, tarjeta.tipo))
         .join("") +
       "</select></div>",
+    htmlHerr =
+      '<div class="filt">🛠<select data-filter="herramienta"><option value="">Herramienta</option>' +
+      HERRAMIENTAS.map((h) => fn(h, h, tarjeta.herramienta)).join("") +
+      "</select></div>",
     html4 =
       '<div class="filt">◷<select data-filter="estado"><option value="">Estado</option>' +
       ESTADOS.map((estado) => fn(estado.id, estado.nombre, tarjeta.estado)).join("") +
@@ -5128,12 +5187,13 @@ function renderFilters() {
       tarjeta.persona,
       tarjeta.sector,
       !flag && tarjeta.tipo,
+      !flag && tarjeta.herramienta,
       tarjeta.estado,
       flag && tarjeta.cursoEstado,
       !flag && state.quick,
       !flag && state.mis,
     ].filter(Boolean).length,
-    popoverFlds = (flag ? [html2, html5] : [html, html3, html2, html4])
+    popoverFlds = (flag ? [html2, html5] : [html, html3, htmlHerr, html2, html4])
       .map((h) => h.replace('<div class="filt">', '<div class="filt filt-pop-item">'))
       .join(""),
     lista = [
@@ -5431,6 +5491,7 @@ function cardKanban(tarjeta) {
     enAccionTagHTML(tarjeta) +
     '\n    <div class="kcard-top">\n      ' +
     tipoStickerHTML(tarjeta) +
+    herramientasTagsHTML(tarjeta) +
     "\n      " +
     (tarjeta.prioridad === "alta" ? '<span class="badge prio">★ Alta</span>' : "") +
     '\n    </div>\n    <div class="kcard-title">' +
@@ -5711,8 +5772,8 @@ function pbEsperaMaxHTML(lista) {
 // Las mismas tarjetas del Planner, por etapa, en filas. Lo que avanza sube:
 // abajo lo que viene, arriba lo ya publicado. Stand by va aparte,
 // entre lo publicado y lo que viene, como en la planilla del área.
-const PB_ORDEN = ["finalizado", "en-revision", "con-claude", "diseno-listo", "en-desarrollo", "stand-by", "pendiente"],
-  PB_FLUJO = ["pendiente", "en-desarrollo", "diseno-listo", "con-claude", "en-revision", "finalizado"];
+const PB_ORDEN = ["finalizado", "en-revision", "en-desarrollo", "stand-by", "pendiente"],
+  PB_FLUJO = ["pendiente", "en-desarrollo", "en-revision", "finalizado"];
 function pbPasosHTML(tarjeta) {
   const pasos = pasosDe(tarjeta.proximoPaso);
   if (!pasos.length) return '<span class="pb-vacio">—</span>';
@@ -5752,6 +5813,7 @@ function pbFilaHTML(tarjeta) {
     enAccionTagHTML(tarjeta) +
     '<span class="pb-tipo">' +
     tipoStickerHTML(tarjeta) +
+    herramientasTagsHTML(tarjeta) +
     enTestTagHTML(tarjeta) +
     (tarjeta.fin ? "<small>fin " + fmtShort(tarjeta.fin) + "</small>" : "") +
     '</span></span><span class="pb-c pb-sector">' +
@@ -12327,9 +12389,62 @@ function renderInicio() {
 // depende de que alguien se acuerde no existe. Así que lo recuerda la app, y
 // solo a quien puede hacerlo.
 const RESPALDO_DIAS = 7;
+// ===== El respaldo automático de los lunes =====
+// Lo corre GitHub (ver .github/workflows/respaldo.yml). La app no tiene cómo
+// enterarse por la base, así que le pregunta a GitHub —el repositorio es
+// público— cómo salieron las últimas corridas. Antes el aviso de Inicio solo
+// contaba los respaldos bajados a mano: si el automático andaba asustaba de
+// más, y si no andaba (estuvo fallando dos meses por falta de claves) nadie
+// se enteraba. Se pregunta solo desde la página publicada y a lo sumo cada 6
+// horas: GitHub contesta 60 preguntas por hora sin cuenta.
+const RESPALDO_REPO = "cotoaprendizaje/superplannercoto",
+  RESPALDO_AUTO_CACHE_MS = 6 * 3600 * 1000;
+// De la lista de corridas que da GitHub, lo que importa: cuándo salió bien la
+// última vez y cómo salió la más nueva.
+function resumirCorridasRespaldo(corridas) {
+  const hechas = (corridas || []).filter((c) => c.status === "completed"),
+    ok = hechas.find((c) => c.conclusion === "success"),
+    ultima = hechas[0];
+  return {
+    ultimoOk: ok ? Date.parse(ok.updated_at || ok.created_at) : 0,
+    ultimaTs: ultima ? Date.parse(ultima.created_at) : 0,
+    ultimaOk: ultima ? ultima.conclusion === "success" : null,
+    fallidas: hechas.findIndex((c) => c.conclusion === "success") === -1 ? hechas.length : hechas.findIndex((c) => c.conclusion === "success"),
+    consultado: Date.now(),
+  };
+}
+async function consultarRespaldoAuto() {
+  if (typeof location === "undefined" || !/github\.io$/.test(location.hostname)) return;
+  try {
+    const guardado = JSON.parse(localStorage.getItem("cf.respaldoAuto") || "null");
+    if (guardado && Date.now() - guardado.consultado < RESPALDO_AUTO_CACHE_MS) {
+      state.respaldoAuto = guardado;
+      return;
+    }
+  } catch (e) {}
+  try {
+    const r = await fetch("https://api.github.com/repos/" + RESPALDO_REPO + "/actions/workflows/respaldo.yml/runs?per_page=10", {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!r.ok) return;
+    state.respaldoAuto = resumirCorridasRespaldo((await r.json()).workflow_runs);
+    try {
+      localStorage.setItem("cf.respaldoAuto", JSON.stringify(state.respaldoAuto));
+    } catch (e) {}
+    if (state.view === "inicio") render();
+  } catch (e) {}
+}
+// El último respaldo, sea el bajado a mano o el automático: el más nuevo.
+function ultimoRespaldo() {
+  const auto = (state.respaldoAuto && state.respaldoAuto.ultimoOk) || 0,
+    mano = state.ultimoExport || 0;
+  if (!auto && !mano) return null;
+  return auto > mano ? { ts: auto, como: "automático" } : { ts: mano, como: "bajado a mano" };
+}
 function diasSinRespaldo() {
-  if (!state.ultimoExport) return Infinity;
-  return Math.floor((Date.now() - state.ultimoExport) / 86400000);
+  const u = ultimoRespaldo();
+  if (!u) return Infinity;
+  return Math.floor((Date.now() - u.ts) / 86400000);
 }
 function sinEquipoAvisoHTML() {
   if (!state.mailSinEquipo) return "";
@@ -12343,16 +12458,38 @@ function sinEquipoAvisoHTML() {
 }
 function respaldoAvisoHTML() {
   if (!esAdmin()) return "";
-  const dias = diasSinRespaldo();
-  if (dias < RESPALDO_DIAS) return "";
-  const cuando =
-    dias === Infinity
-      ? "Todavía no bajaste ningún respaldo."
-      : "Hace " + dias + " día" + (dias === 1 ? "" : "s") + " que no se baja un respaldo.";
+  const dias = diasSinRespaldo(),
+    auto = state.respaldoAuto,
+    // El automático falla: se avisa aunque haya uno a mano reciente, porque
+    // el de los lunes es el que no depende de acordarse.
+    fallaAuto = !!auto && auto.ultimaOk === false;
+  if (dias < RESPALDO_DIAS && !fallaAuto) return "";
+  const u = ultimoRespaldo(),
+    cuando =
+      dias === Infinity
+        ? "Todavía no hay ningún respaldo."
+        : "El último respaldo es de hace " + dias + " día" + (dias === 1 ? "" : "s") + " (" + u.como + ", " + fmtShort(isoOf(new Date(u.ts))) + ").",
+    falla = fallaAuto
+      ? " El respaldo automático de los lunes está fallando" +
+        (auto.fallidas > 1 ? " (" + auto.fallidas + " corridas seguidas)" : "") +
+        ": hay que revisarlo en GitHub → Actions → «Respaldo semanal»."
+      : "";
+  if (dias < RESPALDO_DIAS)
+    return (
+      '<div class="note warn hub-aviso"><span>🛟 <b>El respaldo automático de los lunes está fallando' +
+      (auto.fallidas > 1 ? " (" + auto.fallidas + " corridas seguidas)" : "") +
+      ".</b> Hay uno " +
+      u.como +
+      " del " +
+      fmtShort(isoOf(new Date(u.ts))) +
+      ", pero conviene revisarlo en GitHub → Actions → «Respaldo semanal».</span></div>"
+    );
   return (
     '<div class="note warn hub-aviso">\n    <span>🛟 <b>' +
     cuando +
-    "</b> El plan gratuito no guarda copias: si algo le pasa a la base, esto es lo único que queda. Bajá una y dejala en el Drive del área.</span>\n" +
+    "</b>" +
+    falla +
+    " El plan gratuito no guarda copias: si algo le pasa a la base, esto es lo único que queda. Bajá una y dejala en el Drive del área.</span>\n" +
     '    <button class="btn btn-sm" data-action="data:export">⬇ Bajar respaldo</button>\n  </div>'
   );
 }
@@ -13071,7 +13208,7 @@ function pasoAprobacionHTML(tarjeta) {
   return (
     '<div class="fld-row"><div class="fld"><label>Próximo paso</label><input data-field="proximoPaso" value="' +
     esc(tarjeta.proximoPaso || "") +
-    '" placeholder="Ej: Exportar → armar con Claude → publicar"><span class="fld-hint">Si son varios, separalos con →</span></div>' +
+    '" placeholder="Ej: Validar guion → producir → publicar"><span class="fld-hint">Si son varios, separalos con →</span></div>' +
     '<div class="fld"><label>Aprobación del sector</label><input data-field="aprobacion" value="' +
     esc(tarjeta.aprobacion || "") +
     '" placeholder="Quién aprueba (ej: Gustavo)"><label class="chk-inline"><input type="checkbox" data-field="aprobado"' +
@@ -13339,6 +13476,7 @@ function renderPanel() {
     '</select></div>\n        <div class="fld"><label title="Estado del proyecto en el Planner — no confundir con el estado libre de Seguimiento técnico ni con el estado operativo de la Ficha técnica">Estado ⓘ</label><select data-field="estado">' +
     txt2 +
     '</select></div>\n      </div>\n' +
+    herramientasFldHTML(tarjeta) +
     pasoAprobacionHTML(tarjeta) +
     '\n      <div class="fld-row">\n        <div class="fld"><label>Inicio</label><input type="date" value="' +
     (tarjeta.inicio || "") +
@@ -14293,6 +14431,16 @@ document.addEventListener("click", (ev) => {
       // mirar una frase, que no se la cambie sola a los tres segundos.
       const frases = repFrases().length;
       ((repFraseIdx = (repFraseIdx + (+el.dataset.paso || 1) + frases) % frases), clearInterval(repFraseTimer), repFranjaSync());
+      break;
+    }
+    case "herr:toggle": {
+      const t = current(),
+        h = el.dataset.h;
+      if (t && h) {
+        const lista = herramientasDe(t);
+        t.herramientas = lista.includes(h) ? lista.filter((x) => x !== h) : [...lista, h];
+        (logAct(t, (lista.includes(h) ? "sacó la herramienta " : "sumó la herramienta ") + h), touch(), renderPanel(), render());
+      }
       break;
     }
     case "pub:historico":
@@ -18491,9 +18639,10 @@ async function arrancarApp() {
   // El banner se armó unas líneas antes, cuando todavía no se sabía quién
   // había entrado: se rehace ahora para que el aviso de cuenta aparezca.
   showBanner();
-  if (normalizarEquipos() + asentarFechasPublicado()) (touch(), render());
+  if (migrarEtapasViejas() + normalizarEquipos() + asentarFechasPublicado()) (touch(), render());
   pedirPerfilSiFalta();
   chatArrancar();
+  consultarRespaldoAuto();
   try {
     history.replaceState(navState(), "");
   } catch (err3) {}
@@ -18536,7 +18685,7 @@ function startPolling() {
           !$("#modal").classList.contains("hidden") ||
           escribiendo(),
         changed = await mergeRemoteIntoState();
-      if (normalizarEquipos() + asentarFechasPublicado()) touch();
+      if (migrarEtapasViejas() + normalizarEquipos() + asentarFechasPublicado()) touch();
       state.lastSyncTs = Date.now();
       if (!changed.length) return;
       if (editing) return;
