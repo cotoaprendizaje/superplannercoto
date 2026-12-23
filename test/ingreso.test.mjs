@@ -163,6 +163,7 @@ await listo(page);
 check("con la contraseña vuelve a entrar", await page.evaluate(() => state.ready === true));
 
 // ── Salir cierra de verdad ────────────────────────────────────────────────
+const permisosAntes = backend.vigentes();
 await page.evaluate(() => cerrarSesion());
 await page.waitForSelector("#gateMail", { timeout: 15000 });
 await page.waitForTimeout(1200);
@@ -171,7 +172,8 @@ const trasSalir = await page.evaluate(() => ({
   guardada: !!localStorage.getItem("cf.sesion.v1"),
 }));
 (check("salir borra la sesión guardada", trasSalir.guardada === false, trasSalir),
-  check("después de salir hay que volver a entrar", trasSalir.lista === false, trasSalir));
+  check("después de salir hay que volver a entrar", trasSalir.lista === false, trasSalir),
+  check("y el permiso queda anulado también en la base", permisosAntes > 0 && backend.vigentes() === 0, backend.vigentes()));
 await page.close();
 
 // ── Con la base cerrada, sin sesión no se lee nada ────────────────────────

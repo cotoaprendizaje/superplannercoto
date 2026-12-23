@@ -3054,6 +3054,13 @@ const TEMPLATES = {
   ],
   $ = (txt) => document.querySelector(txt),
   uid = () => "id-" + Math.random().toString(36).slice(2, 9),
+  // Un enlace lo escribe una persona: solo se deja pasar si es una dirección web.
+  // Sin esto, «javascript:…» en el campo Link Moodle corría código al tocarlo.
+  urlSegura = (url) => {
+    const t = String(url || "").trim();
+    if (/^https?:\/\//i.test(t)) return t;
+    return /^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(t) ? "https://" + t : "";
+  },
   esc = (nombre) =>
     String(nombre == null ? "" : nombre).replace(
       /[&<>"]/g,
@@ -3770,8 +3777,22 @@ function sesionVencida() {
     "Tu sesión venció. Volvé a entrar — lo que tenías sin guardar quedó en la copia local de esta computadora.",
   );
 }
+// Borrar el permiso de esta computadora no lo anulaba: si alguien lo hubiera
+// copiado antes, seguía sirviendo. Al salir se le pide a Supabase que lo dé de
+// baja. Si no hay red se sale igual: nadie tiene que quedar adentro por eso.
+function anularPermiso() {
+  const s = sesion || leerSesionGuardada();
+  if (!useSupabase() || !s || !s.access) return;
+  try {
+    fetch(BACKEND.supabaseUrl + "/auth/v1/logout?scope=local", {
+      method: "POST",
+      keepalive: true,
+      headers: { apikey: BACKEND.supabaseKey, Authorization: "Bearer " + s.access },
+    }).catch(() => {});
+  } catch (e) {}
+}
 function cerrarSesion() {
-  (guardarSesion(null), location.reload());
+  (anularPermiso(), guardarSesion(null), location.reload());
 }
 
 const BACKEND = {
@@ -4300,6 +4321,18 @@ let modoLocal = false;
 // guardar o al bajarlo). Si el del backend coincide, no hay nada nuevo y el
 // polling no baja nada.
 let revConocida = null;
+// Las portadas son otro documento entero. Si al abrir no se pudieron leer, la
+// app arranca con las del catálogo, y guardarlas pisaba las que el equipo había
+// cambiado. Hasta no haberlas leído bien, esa fila no se toca.
+let fotosLeidas = false;
+async function releerFotos() {
+  try {
+    const doc = await Store.load(FOTOS_FILA);
+    if (doc && doc.fotos && typeof doc.fotos === "object") state.fotos = Object.assign({}, state.fotos, doc.fotos);
+    fotosLeidas = true;
+  } catch (e) {}
+  return fotosLeidas;
+}
 async function guardarAhora(urgente) {
   if (urgente) {
     if (guardadoUrgenteEnCurso) return;
@@ -4313,14 +4346,23 @@ async function guardarAhora(urgente) {
   if (useSupabase() && !urgente) {
     try {
       await mergeRemoteIntoState();
-    } catch (e) {}
+    } catch (e) {
+      // Si no se pudo leer lo que hay en la base, no se escribe: el tablero es
+      // un solo documento, y guardar a ciegas borraba lo que otra persona
+      // hubiera cargado mientras tanto. Queda la copia local y el aviso con
+      // «Reintentar».
+      console.error("No se pudo leer el tablero antes de guardar:", e);
+      ((state.saveError = true), saveBackup(docSnapshot(), true), avisarSinGuardar(), updateSavestate());
+      return;
+    }
   }
+  if (!fotosLeidas) await releerFotos();
   // Las fotos van a su propia fila y se escriben ANTES que el tablero: si esto
   // fallara, las imágenes siguen dentro de las tarjetas y no se pierde nada.
   // Podar es tarea de mantenimiento y puede esperar: en el guardado urgente
   // (la pestaña se está cerrando) no se hace, para no agregar un segundo POST
   // grande justo cuando el navegador ya casi no da tiempo.
-  if (sacarFotosDeLasTarjetas() + (urgente ? 0 : podarFotos()) > 0 || fotosPendientes) {
+  if (fotosLeidas && (sacarFotosDeLasTarjetas() + (urgente ? 0 : podarFotos()) > 0 || fotosPendientes)) {
     try {
       (await Store.save(docSnapshotFotos(), urgente, FOTOS_FILA), (fotosPendientes = false));
     } catch (e) {
@@ -11787,9 +11829,9 @@ function recursoCard(tarjeta) {
     '</div>\n      <div class="curso-foot"><span>👤 ' +
     (def ? esc(def.nombre) : obj.owner ? esc(obj.owner) : "—") +
     "</span>" +
-    (obj.url
+    (urlSegura(obj.url)
       ? '<a class="moodle" href="' +
-        esc(obj.url) +
+        esc(urlSegura(obj.url)) +
         '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir ↗</a>'
       : "") +
     "</div>\n    </div>\n  </article>"
@@ -11820,7 +11862,7 @@ function cursoCard(tarjeta) {
   )}</div>${obj.personas ? `<div class="curso-quien">Para ${esc(String(obj.personas).replace(/^para\s+/i, ""))}</div>` : ""}</div><div class="curso-foot">${
     obj.anio ? `<span>${esc(obj.anio)}</span>` : ""
   }${obj.duracion ? `<span>${esc(obj.duracion)}</span>` : ""}${
-    tarjeta.linkMoodle ? `<a class="moodle" href="${esc(tarjeta.linkMoodle)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir en Moodle ↗</a>` : ""
+    urlSegura(tarjeta.linkMoodle) ? `<a class="moodle" href="${esc(urlSegura(tarjeta.linkMoodle))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir en Moodle ↗</a>` : ""
   }</div></div></article>`;
 }
 function sectionEduPoints() {
@@ -11881,9 +11923,9 @@ function eduCard(tarjeta) {
     '</div>\n      <div class="curso-foot"><span>👤 ' +
     (def ? esc(def.nombre) : "—") +
     "</span>" +
-    (tarjeta.linkMoodle
+    (urlSegura(tarjeta.linkMoodle)
       ? '<a class="moodle" href="' +
-        esc(tarjeta.linkMoodle) +
+        esc(urlSegura(tarjeta.linkMoodle)) +
         '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Enlace ↗</a>'
       : "") +
     "</div>\n    </div>\n  </article>"
@@ -13625,6 +13667,12 @@ function patch(val, obj) {
 // keepalive, y encadenarle acá un ida y vuelta extra por cada guardado de
 // tarjeta terminaba retrasando justo esa ruta.
 let tecSaveTimer = null;
+// Antes fallaba en silencio: el cambio se veía en pantalla y al recargar no
+// estaba. Ahora avisa y vuelve a probar solo.
+function noSeGuardo(donde, reintentar) {
+  flash("Todavía no se guardó el cambio " + donde + ". No cierres la página: vuelvo a probar en unos segundos.", true);
+  reintentar();
+}
 function touchTecnico() {
   (stampEditedTecnico(), clearTimeout(tecSaveTimer), (tecSaveTimer = setTimeout(guardarTecnicoAhora, 250)));
 }
@@ -13638,12 +13686,16 @@ async function guardarTecnicoAhora() {
           (state.deletedTecnico = merged.deleted),
           (state.moodle = moodleMasNuevo(state.moodle, remote.moodle)));
       }
-    } catch (e) {}
+    } catch (e) {
+      // Sin haber leído no se escribe, por lo mismo que el tablero.
+      return noSeGuardo("en Técnico", () => (tecSaveTimer = setTimeout(guardarTecnicoAhora, 15000)));
+    }
   }
   try {
     (await Store.save(docSnapshotTecnico(), false, TEC_FILA), rememberFingerprintsTec(state.tecnico));
   } catch (err) {
     console.error("No se pudo guardar Seguimiento técnico:", err);
+    noSeGuardo("en Técnico", () => (tecSaveTimer = setTimeout(guardarTecnicoAhora, 15000)));
   }
 }
 // Al entrar a la vista, trae lo que haya cambiado del lado del servidor
@@ -13674,12 +13726,15 @@ async function guardarEduArchivoAhora() {
         const merged = mergeCards(state.eduArchivo, remote.eduArchivo, state.deletedEduArchivo, remote.deletedEduArchivo || {});
         ((state.eduArchivo = merged.cards), (state.deletedEduArchivo = merged.deleted));
       }
-    } catch (e) {}
+    } catch (e) {
+      return noSeGuardo("en Archivos Edu Point", () => (eduSaveTimer = setTimeout(guardarEduArchivoAhora, 15000)));
+    }
   }
   try {
     (await Store.save(docSnapshotEduArchivo(), false, EDU_FILA), rememberFingerprintsEdu(state.eduArchivo));
   } catch (err) {
     console.error("No se pudo guardar Archivos Edu Point:", err);
+    noSeGuardo("en Archivos Edu Point", () => (eduSaveTimer = setTimeout(guardarEduArchivoAhora, 15000)));
   }
 }
 async function refreshEduArchivoFromRemote() {
@@ -16422,7 +16477,7 @@ function gateModo(viva) {
 // pedir mail y contraseña. Es además la forma de sacar de acá a quien haya
 // quedado conectado en una máquina que no es suya.
 function gateOtraCuenta() {
-  (guardarSesion(null), gateAviso(""));
+  (anularPermiso(), guardarSesion(null), gateAviso(""));
   // El campo se vacía: si alguien viene a entrar con OTRA cuenta, dejarle el
   // mail de la anterior escrito es hacerle borrarlo a mano.
   const elMail = $("#gateMail");
@@ -18352,6 +18407,7 @@ async function arrancarApp() {
   try {
     const fotosDoc = await Store.load(FOTOS_FILA);
     if (fotosDoc && fotosDoc.fotos && typeof fotosDoc.fotos === "object") state.fotos = fotosDoc.fotos;
+    fotosLeidas = true;
   } catch (errFotos) {
     console.error(errFotos);
   }
@@ -18394,7 +18450,7 @@ async function arrancarApp() {
             // vacío, y guardar state.cards crudo lo devolvía a la fila del
             // tablero — 1,4 MB que el polling después arrastra para siempre.
             // Es la fuga que agotó la cuota de salida del proyecto anterior.
-            if (sacarFotosDeLasTarjetas()) await Store.save(docSnapshotFotos(), false, FOTOS_FILA);
+            if (fotosLeidas && sacarFotosDeLasTarjetas()) await Store.save(docSnapshotFotos(), false, FOTOS_FILA);
             const revEscrita = await Store.save(docSnapshot());
             if (revEscrita) revConocida = revEscrita;
           } catch (err) {}

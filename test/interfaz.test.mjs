@@ -1685,6 +1685,16 @@ const red = await page.evaluate(() => {
   check("cada burbuja del Mapa dice los mismos contenidos que se ven al entrar", red.burbuja > 0 && red.burbuja === red.cursos, red),
   check("Reportes tiene un solo gráfico, por mes o histórico", /por mes/.test(red.mes) && /todos los años/.test(red.anios) && red.graficos === 1, red));
 
+// Un enlace que no es una dirección web no llega a la pantalla.
+const enlaces = await page.evaluate(() => [
+  urlSegura("javascript:alert(1)"),
+  urlSegura(" JaVaScript:alert(1)"),
+  urlSegura("data:text/html,x"),
+  urlSegura("https://moodle.ejemplo.com/c?id=1"),
+  urlSegura("moodle.ejemplo.com/c"),
+]);
+check("los enlaces solo pueden ser direcciones web", enlaces.join("|") === "|||https://moodle.ejemplo.com/c?id=1|https://moodle.ejemplo.com/c", enlaces);
+
 // ── Planner B, el 1 y el 2, y los perfiles ──
 console.log("\nplanner B, el 1 y el 2, perfiles");
 const pbA = await page.evaluate(() => {

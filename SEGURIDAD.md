@@ -49,6 +49,7 @@ contraseña no se guarda en ningún lado, ni siquiera un momento). Ese permiso:
 - **No abre la app solo.** Al entrar a la página aparece siempre la pantalla de
   ingreso; el tablero carga recién cuando alguien aprieta Entrar. Con el
   permiso vigente el botón alcanza; sin permiso se pide la contraseña.
+- **Al salir se anula también en Supabase**, no solo en esa computadora.
 - **Se suelta con "🚪 Salir"** (menú de usuario) o con "Entrar con otra cuenta"
   en la propia pantalla de ingreso.
 
