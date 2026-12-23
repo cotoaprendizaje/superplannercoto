@@ -696,7 +696,7 @@ button {
   gap: 5px;
   padding: 3px 10px;
   border-radius: var(--pill);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   background: var(--surface-2);
   color: var(--ink-soft);
@@ -708,7 +708,7 @@ button {
   gap: 4px;
   padding: 3px 9px;
   border-radius: var(--pill);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -741,7 +741,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   padding: 2px 4px;
@@ -947,7 +947,7 @@ button {
 }
 .menu-yo-tx i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -955,7 +955,7 @@ button {
 }
 .menu-yo-rol {
   flex: none;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -965,7 +965,7 @@ button {
   color: var(--coto-blue);
 }
 .menu-grupo {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -998,7 +998,7 @@ button {
 }
 .menu-tx i {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-soft);
 }
@@ -1084,7 +1084,7 @@ button {
 .avatar.sm {
   width: 22px;
   height: 22px;
-  font-size: 10px;
+  font-size: 12px;
 }
 #banner {
   padding: 4px 22px 16px;
@@ -1185,7 +1185,7 @@ button {
   border-radius: var(--pill);
   background: var(--coto-blue);
   color: #fff;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .filt-pop {
@@ -1230,7 +1230,7 @@ button {
 /* Aclaración al tope del selector de columnas de Técnico: que quede claro
    que esconder una columna es cosa de esta computadora y no del equipo. */
 .filt-pop-nota {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -1255,7 +1255,7 @@ button {
   flex: none;
 }
 .filt-pop-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1495,7 +1495,7 @@ body.tap-drag .kcard:hover {
   margin-top: 2px;
 }
 .prog-num {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -1514,7 +1514,7 @@ body.tap-drag .kcard:hover {
   color: var(--ink-soft);
   border-radius: 999px;
   padding: 3px 9px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .stack .avatar {
@@ -1527,7 +1527,7 @@ body.tap-drag .kcard:hover {
   position: absolute;
   top: 10px;
   right: 10px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--coto-blue);
 }
@@ -1550,7 +1550,7 @@ body.tap-drag .kcard:hover {
   gap: 8px;
 }
 .cal-dow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   text-transform: uppercase;
@@ -1597,7 +1597,7 @@ body.tap-drag .kcard:hover {
   box-shadow: inset 0 0 0 1px var(--bad);
 }
 .cal-more {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   cursor: pointer;
   font-weight: 600;
@@ -1633,7 +1633,7 @@ body.tap-drag .kcard:hover {
 }
 .tl-corner {
   padding: 0 14px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   text-transform: uppercase;
@@ -1670,7 +1670,7 @@ body.tap-drag .kcard:hover {
   white-space: nowrap;
 }
 .tl-rl-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1701,7 +1701,7 @@ body.tap-drag .kcard:hover {
   overflow: hidden;
 }
 .tl-bar span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
@@ -1728,7 +1728,7 @@ body.tap-drag .kcard:hover {
 }
 .tl-bar.est-fin::before {
   content: "✓";
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ok);
   margin-right: 5px;
@@ -1752,7 +1752,7 @@ body.tap-drag .kcard:hover {
   position: absolute;
   top: 2px;
   left: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--bad);
 }
@@ -1812,7 +1812,7 @@ body.tap-drag .kcard:hover {
 .curso-estado {
   position: relative;
   z-index: 1;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: var(--pill);
@@ -1865,7 +1865,7 @@ body.tap-drag .kcard:hover {
    como es la única de las tres que se va a tres renglones, era la que desalineaba
    la fila entera. */
 .curso-quien {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--ink-soft);
   display: -webkit-box;
@@ -1892,7 +1892,7 @@ body.tap-drag .kcard:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   white-space: nowrap;
 }
@@ -1915,7 +1915,7 @@ body.tap-drag .kcard:hover {
   gap: 7px;
 }
 .mapa-bloque-n {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   background: var(--surface-2);
@@ -1999,7 +1999,7 @@ body.tap-drag .kcard:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 6px 4px 11px;
   border-radius: var(--pill);
@@ -2278,7 +2278,7 @@ body.tap-drag .kcard:hover {
   cursor: default;
 }
 .panel-nav-n {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -2300,7 +2300,7 @@ body.tap-drag .kcard:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 9px;
   border-radius: var(--pill);
@@ -2489,7 +2489,7 @@ body.tap-drag .kcard:hover {
 }
 .chip-toggle.on::before {
   content: "✓";
-  font-size: 10px;
+  font-size: 12px;
   margin-right: 4px;
   opacity: 0.9;
 }
@@ -2722,7 +2722,7 @@ body.tap-drag .kcard:hover {
   font-weight: 700;
 }
 .carga-rol {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .carga-bar {
@@ -3024,7 +3024,7 @@ body.tap-drag .kcard:hover {
   color: var(--ink);
 }
 .kpi-sub {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -3083,7 +3083,7 @@ body.tap-drag .kcard:hover {
 }
 .res-desc {
   margin: -6px 0 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   line-height: 1.4;
 }
@@ -3156,7 +3156,7 @@ body.tap-drag .kcard:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: var(--pill);
@@ -3217,7 +3217,7 @@ body.tap-drag .kcard:hover {
   background: var(--surface);
 }
 .kcol-over {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--bad);
 }
@@ -3280,7 +3280,7 @@ body.tap-drag .kcard:hover {
 }
 .tl-group-l {
   padding: 8px 14px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -3346,7 +3346,7 @@ body.tap-drag .kcard:hover {
   margin-top: 2px;
 }
 .msg-tip {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   opacity: 0.75;
   margin: 4px 0 2px;
@@ -3378,7 +3378,7 @@ body.tap-drag .kcard:hover {
   margin-top: 0;
 }
 .msg-dia span {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3432,7 +3432,7 @@ body.tap-drag .kcard:hover {
   border-top-right-radius: 6px;
 }
 .msg-quien {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.3;
   margin-bottom: 1px;
@@ -3453,7 +3453,7 @@ body.tap-drag .kcard:hover {
   position: absolute;
   right: 11px;
   bottom: 6px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -3493,7 +3493,7 @@ body.tap-drag .kcard:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   margin-bottom: 3px;
 }
@@ -3542,7 +3542,7 @@ body.tap-drag .kcard:hover {
   right: -3px;
   background: var(--bad);
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   min-width: 17px;
   height: 17px;
@@ -3690,7 +3690,7 @@ body.tap-drag .kcard:hover {
 .al-cuando {
   text-align: right;
   padding-right: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
   color: var(--ink-soft);
@@ -3745,7 +3745,7 @@ body.tap-drag .kcard:hover {
 }
 .al-cuerpo i {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3805,7 +3805,7 @@ body.tap-drag .kcard:hover {
   border-radius: var(--pill);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3819,7 +3819,7 @@ body.tap-drag .kcard:hover {
   gap: 8px;
   margin: 0 0 6px 12px;
   font-family: var(--texto);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3828,7 +3828,7 @@ body.tap-drag .kcard:hover {
 .al-grupo h3 b {
   margin-left: auto;
   margin-right: 12px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 8px;
   border-radius: var(--pill);
   background: var(--surface-2);
@@ -3952,7 +3952,7 @@ body.tap-drag .kcard:hover {
   color: var(--ink-soft);
 }
 .set-sub-h {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -4030,7 +4030,7 @@ body.tap-drag .kcard:hover {
   color: var(--ink);
 }
 .set-tile-s {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--ink-soft);
   margin-top: 2px;
@@ -4206,7 +4206,7 @@ body.tap-drag .kcard:hover {
   }
 }
 .set-sec-key {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   min-width: 118px;
 }
@@ -4300,7 +4300,7 @@ body.tap-drag .kcard:hover {
   gap: 2px;
 }
 .mc-dow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   text-align: center;
@@ -4311,7 +4311,7 @@ body.tap-drag .kcard:hover {
   background: 0 0;
   cursor: pointer;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink);
   height: 26px;
   width: 100%;
@@ -4382,7 +4382,7 @@ body.tap-drag .kcard:hover {
   border-left: 2px solid var(--cat);
   border-radius: 5px;
   padding: 2px 7px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .cal-week .cal-cell {
   min-height: 300px;
@@ -4467,7 +4467,7 @@ body.tap-drag .kcard:hover {
   border-left: 3px solid var(--cat);
   border-radius: 6px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: var(--bar-h);
   overflow: hidden;
@@ -4497,7 +4497,7 @@ body.tap-drag .kcard:hover {
   border: none;
   background: 0 0;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   text-align: left;
@@ -4513,7 +4513,7 @@ body.tap-drag .kcard:hover {
     min-height: 96px;
   }
   .cal-bar {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 @keyframes viewIn {
@@ -4827,7 +4827,7 @@ body.tap-drag .kcard:hover {
   color: var(--ink);
 }
 .ini-card-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -4883,7 +4883,7 @@ body.tap-drag .kcard:hover {
   border-radius: var(--pill);
   background: var(--surface-2);
   border: 1px solid var(--line-soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink-soft);
 }
@@ -4982,12 +4982,12 @@ body.tap-drag .kcard:hover {
   justify-content: center;
   gap: 5px;
   margin: var(--sp-5) 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .ini-atajos kbd {
   font-family: var(--texto);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 5px;
   border: 1px solid var(--line);
@@ -5001,7 +5001,7 @@ body.tap-drag .kcard:hover {
   opacity: 0.5;
 }
 .ini-sub-h {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5184,7 +5184,7 @@ html {
   }
 }
 .edu-sub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -5225,7 +5225,7 @@ html {
   max-width: 40px;
 }
 .edu-f-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   flex: none;
   width: 110px;
@@ -5249,7 +5249,7 @@ html {
   border-radius: 6px;
 }
 .edu-est {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--c);
   background: color-mix(in srgb, var(--c) 13%, transparent);
@@ -5529,7 +5529,7 @@ html {
 .search-promo-k {
   flex: none;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--chrome-ink-soft);
   background: rgba(255, 255, 255, 0.1);
@@ -5654,7 +5654,7 @@ html {
   color: transparent;
 }
 .appfoot-tag {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   font-weight: 600;
   margin-top: 1px;
@@ -5835,7 +5835,7 @@ html {
   opacity: 0.7;
 }
 .cmdk-group {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -5899,7 +5899,7 @@ html {
   text-overflow: ellipsis;
 }
 .cmdk-tx i {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   font-style: normal;
   white-space: nowrap;
@@ -5926,11 +5926,11 @@ html {
   gap: 16px;
   padding: 10px 16px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .cmdk .kbd {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -6019,7 +6019,7 @@ html {
   .tab {
     flex-direction: column;
     gap: 3px;
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 7px 8px;
     border-radius: var(--r-s);
@@ -6075,7 +6075,7 @@ html {
   }
   .tab {
     padding: 7px 6px;
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 .lnk {
@@ -6107,7 +6107,7 @@ html {
   border-top: 1px dashed var(--line);
 }
 .conx-h {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -6215,7 +6215,7 @@ html {
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
 }
 .vx:hover {
@@ -6289,7 +6289,7 @@ html {
 .tec-cat-n {
   font-family: var(--texto);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 8px;
   border-radius: var(--pill);
   background: var(--surface);
@@ -6328,7 +6328,7 @@ html {
   font-size: 12.5px;
 }
 .tec-edu-n {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .tec-edu-n b {
@@ -6350,7 +6350,7 @@ html {
   margin: -6px 0 16px;
 }
 .tec-diseno-lbl {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -6381,7 +6381,7 @@ html {
 .tec-fecha-mala-txt {
   color: var(--bad);
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6520,7 +6520,7 @@ html {
 }
 .tec-filt-n {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -6624,7 +6624,7 @@ html {
 }
 .rep-hero-num i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -6708,7 +6708,7 @@ html {
 }
 .rep-espera-p i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -6731,7 +6731,7 @@ html {
 }
 .rep-anios .qchip {
   flex: none;
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 4px 11px;
 }
 /* ── El catálogo por sector ───────────────────────────────────────────────
@@ -6850,7 +6850,7 @@ html {
   background: var(--coto-chambray);
 }
 .rep-espera-d {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-align: center;
   padding: 2px 0;
@@ -6879,7 +6879,7 @@ html {
   place-content: center;
   border: 1px dashed var(--line);
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 @media (max-width: 620px) {
@@ -6934,7 +6934,7 @@ html {
   padding: 10px 0;
 }
 .rep-nota {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   line-height: 1.5;
   margin-top: 30px;
@@ -6994,7 +6994,7 @@ html {
   position: absolute;
   right: 0;
   bottom: 2px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
@@ -7012,7 +7012,7 @@ html {
   min-width: 34px;
 }
 .rep-bar-n {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   height: 14px;
@@ -7055,7 +7055,7 @@ html {
   );
 }
 .rep-bar-lbl {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -7086,7 +7086,7 @@ html {
     letter-spacing: 0;
   }
   .rep-bar-n {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 .rep-modal-list {
@@ -7120,7 +7120,7 @@ html {
     padding: 0 0 12px;
     margin-bottom: 10px;
     border-bottom: 1px solid #ccc;
-    font-size: 11px;
+    font-size: 12px;
     color: #444;
   }
   .print-meta b {
@@ -7340,7 +7340,7 @@ html {
 .ultimo-toco {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.85;
 }
@@ -7402,7 +7402,7 @@ html {
   place-content: center;
   color: #fff;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12px;
 }
 .frase-row-n {
   flex: none;
@@ -7825,7 +7825,7 @@ html {
   line-height: 1.3;
 }
 .mat-meta {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   font-weight: 600;
 }
@@ -7836,7 +7836,7 @@ html {
   flex: none;
 }
 .mat-chip {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.02em;
   padding: 3px 9px;
@@ -7893,7 +7893,7 @@ html {
   }
 }
 .mat-sub {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -7934,7 +7934,7 @@ button.mat-curso.ok:hover {
   color: var(--coto-blue);
 }
 .mat-mid {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink-soft);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
@@ -7989,7 +7989,7 @@ button.mat-curso.ok:hover {
    línea se lee como un punto, no como la palabra que decide si la regla suma
    condiciones o abre otra puerta. */
 .mat-une span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.1em;
   color: var(--coto-blue);
@@ -8007,7 +8007,7 @@ button.mat-curso.ok:hover {
 }
 .mat-pie {
   grid-column: 1 / -1;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   border-top: 1px solid var(--line-soft);
   padding-top: 9px;
@@ -8064,7 +8064,7 @@ button.mat-ct:hover {
   gap: 6px;
 }
 .mat-rchip {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: var(--pill);
@@ -8131,7 +8131,7 @@ button.mat-ct:hover {
   background: var(--ok-soft);
 }
 .val-est {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -8294,7 +8294,7 @@ button.mat-ct:hover {
 }
 .tec-cat-txt {
   font-family: var(--texto);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -8400,7 +8400,7 @@ button.mat-ct:hover {
   background: var(--warn-soft);
   color: var(--warn-ink);
   font-family: var(--texto);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
@@ -8445,7 +8445,7 @@ button.mat-ct:hover {
   border-radius: var(--pill);
   background: var(--tinte);
   font-family: var(--texto);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -8526,7 +8526,7 @@ button.mat-ct:hover {
 }
 .tlin-lbl {
   font-family: var(--texto);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -8671,7 +8671,7 @@ button.mat-ct:hover {
 .val-nota {
   margin-right: 8px;
   font-family: var(--texto);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .val-nota.bad {
@@ -8716,7 +8716,7 @@ button.mat-ct:hover {
 }
 .par-de {
   font-family: var(--texto);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -8742,7 +8742,7 @@ button.mat-ct:hover {
 .par-score {
   margin-top: var(--sp-2);
   font-family: var(--texto);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -8807,7 +8807,7 @@ button.mat-ct:hover {
    una fusión sin abrir las dos y compararlas a ojo. */
 .par-tiene {
   font-family: var(--texto);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -8851,7 +8851,7 @@ button.mat-ct:hover {
 .tec-nueva-chk span {
   display: block;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -8942,7 +8942,7 @@ button.mat-ct:hover {
   border-radius: var(--r-sm);
   background: 0 0;
   font-family: var(--texto);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -9084,7 +9084,7 @@ button.mat-ct:hover {
   align-items: center;
   gap: 5px;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -9101,7 +9101,7 @@ button.mat-ct:hover {
   gap: 3px;
   padding: 3px 6px 3px 4px;
   border-radius: var(--pill);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   cursor: pointer;
@@ -9136,7 +9136,7 @@ button.mat-ct:hover {
   background: var(--surface-2);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   cursor: pointer;
@@ -9157,7 +9157,7 @@ button.mat-ct:hover {
   border-radius: var(--pill);
   background: var(--warn-soft);
   color: var(--warn-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .tct-map i {
@@ -9170,7 +9170,7 @@ button.mat-ct:hover {
   border: 0;
   background: 0 0;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--ink-soft);
   opacity: 0.4;
   cursor: pointer;
@@ -9208,7 +9208,7 @@ button.mat-ct:hover {
   gap: 1px;
 }
 .tct-lin .tlin-fec {
-  font-size: 11px;
+  font-size: 12px;
 }
 .tlin.edit .tlin-fec {
   width: 100%;
@@ -9218,7 +9218,7 @@ button.mat-ct:hover {
   background: 0 0;
   color: var(--ink);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -9245,7 +9245,7 @@ button.mat-ct:hover {
   right: 0;
   bottom: 3px;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   opacity: 0.5;
   pointer-events: none;
@@ -9281,7 +9281,7 @@ button.mat-ct:hover {
 .tct-bloque h4 {
   margin: 0;
   font-family: var(--texto);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -9303,7 +9303,7 @@ button.mat-ct:hover {
   grid-column: 1 / -1;
 }
 .tct-f > label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -9332,7 +9332,7 @@ button.mat-ct:hover {
   width: auto;
 }
 .tct-mala {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--bad);
 }
@@ -9382,7 +9382,7 @@ button.mat-ct:hover {
   gap: var(--sp-3);
 }
 .tbar-lbl {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -9405,7 +9405,7 @@ button.mat-ct:hover {
   background: var(--surface);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 5px 9px;
   cursor: pointer;
@@ -9425,7 +9425,7 @@ button.mat-ct:hover {
   background: var(--surface-2);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 4px 10px;
   cursor: pointer;
@@ -9436,7 +9436,7 @@ button.mat-ct:hover {
 }
 .tbar-f i {
   font-style: normal;
-  font-size: 9px;
+  font-size: 12px;
   opacity: 0.55;
 }
 .tbar-f:hover {
@@ -9450,7 +9450,7 @@ button.mat-ct:hover {
   color: #fff;
 }
 .tbar-f-n {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 0 4px;
   border-radius: var(--pill);
@@ -9492,7 +9492,7 @@ button.mat-ct:hover {
   gap: 4px;
 }
 .tsel-par b {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -9502,7 +9502,7 @@ button.mat-ct:hover {
   background: var(--surface);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   padding: 5px 8px;
@@ -9523,7 +9523,7 @@ button.mat-ct:hover {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 6px;
   cursor: pointer;
@@ -9628,7 +9628,7 @@ button.mat-ct:hover {
 }
 .rep-pieza-h i {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -9659,7 +9659,7 @@ button.mat-ct:hover {
   background: var(--bad);
 }
 .rep-pieza-pie {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -9850,7 +9850,7 @@ button.mat-ct:hover {
    fija arriba de todo. El nombre igual está en el menú que abre el avatar. */
 .uc-flecha {
   opacity: 0.45;
-  font-size: 11px;
+  font-size: 12px;
 }
 @media (max-width: 480px) {
   .topbar {
@@ -9934,7 +9934,7 @@ button.mat-ct:hover {
   flex: none;
 }
 .mdl-pct {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .mdl-nota,
@@ -9972,7 +9972,7 @@ button.mat-ct:hover {
   display: block;
   font-style: normal;
   font-weight: 400;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 
@@ -10020,7 +10020,7 @@ button.mat-ct:hover {
     0 12px 26px color-mix(in srgb, var(--coto-blue) 28%, transparent);
 }
 .perfil-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -10075,7 +10075,7 @@ button.mat-ct:hover {
   margin-bottom: 16px;
 }
 .eqc-t {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -10143,7 +10143,7 @@ button.mat-ct:hover {
   border-radius: 10px;
   background: var(--coto-navy);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -10182,14 +10182,14 @@ button.mat-ct:hover {
   flex-wrap: wrap;
 }
 .eqo-t {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.9px;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 .eqo-ayuda {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .eqo-l {
@@ -10252,7 +10252,7 @@ button.mat-ct:hover {
   flex: none;
   display: grid;
   place-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 900;
   background: var(--line);
   color: var(--ink);
@@ -10290,7 +10290,7 @@ button.mat-ct:hover {
   font-size: 15px;
 }
 .eqo-tx small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .eqo-i.uno .eqo-tx small {
@@ -10342,7 +10342,7 @@ button.mat-ct:hover {
 }
 .pb-mas-gente {
   margin-left: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink-soft);
 }
@@ -10355,7 +10355,7 @@ button.mat-ct:hover {
   border-left: 2px solid var(--line);
 }
 .roles-hist-t {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -10458,7 +10458,7 @@ button.mat-ct:hover {
   font-variant-numeric: tabular-nums;
 }
 .pb-flujo-s span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;
@@ -10483,7 +10483,7 @@ button.mat-ct:hover {
 .pb-cab {
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -10561,7 +10561,7 @@ button.mat-ct:hover {
 }
 .pb-cuenta {
   align-self: flex-start;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: color-mix(in srgb, var(--tono) 72%, var(--ink));
   background: color-mix(in srgb, var(--tono) 14%, var(--surface));
@@ -10604,7 +10604,7 @@ button.mat-ct:hover {
   color: var(--ink);
 }
 .pb-curso small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .pb-fila.venc .pb-curso small {
@@ -10616,7 +10616,7 @@ button.mat-ct:hover {
   gap: 4px;
 }
 .pb-tag {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink);
   background: var(--surface-2);
@@ -10651,7 +10651,7 @@ button.mat-ct:hover {
   border-radius: 50%;
   background: var(--coto-navy);
   color: #fff;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
   font-style: normal;
   display: grid;
@@ -10734,7 +10734,7 @@ button.mat-ct:hover {
   white-space: nowrap;
 }
 .pb-aprob small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .pb-aprob.ok {
   color: color-mix(in srgb, #2e9e8f 70%, var(--ink));
@@ -10827,7 +10827,7 @@ button.mat-ct:hover {
     display: none;
   }
   .pb-flujo-s span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .pb-flujo-s b {
     font-size: 18px;
@@ -10837,7 +10837,7 @@ button.mat-ct:hover {
    pero no son su pendiente. */
 .pb-es2 {
   margin-left: 6px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.3px;
   color: var(--ink-soft);
@@ -10856,7 +10856,7 @@ button.mat-ct:hover {
   gap: 3px;
   align-self: flex-start;
   width: fit-content;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #fff;
@@ -10914,7 +10914,7 @@ button.mat-ct:hover {
   border-radius: 11px;
   background: #e5484d;
   color: #fff;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -11007,7 +11007,7 @@ button.mat-ct:hover {
   margin: 10px 0 6px;
 }
 .chat-dia span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
   background: var(--surface);
@@ -11062,7 +11062,7 @@ button.mat-ct:hover {
   outline: 1px dashed var(--bad);
 }
 .chat-quien {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--coto-blue);
 }
@@ -11073,7 +11073,7 @@ button.mat-ct:hover {
 }
 .chat-h {
   align-self: flex-end;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -11207,7 +11207,7 @@ button.mat-ct:hover {
   border-radius: 9px;
   background: #e5484d;
   color: #fff;
-  font-size: 10.5px;
+  font-size: 12px;
   display: inline-grid;
   place-items: center;
 }
@@ -11439,7 +11439,7 @@ button.mat-ct:hover {
   align-items: center;
 }
 .pend-etapa {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: color-mix(in srgb, var(--tono) 72%, var(--ink));
   background: color-mix(in srgb, var(--tono) 14%, var(--surface));
@@ -11553,7 +11553,7 @@ button.mat-ct:hover {
   }
 }
 .cf-lbl {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
   color: var(--ink);
@@ -11606,7 +11606,7 @@ button.mat-ct:hover {
   letter-spacing: -0.2px;
 }
 .rep-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -11669,7 +11669,7 @@ button.mat-ct:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .rep-lg {
@@ -11739,7 +11739,7 @@ button.mat-ct:hover {
 }
 .rep-persona-c {
   grid-area: cuenta;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 .rep-persona-c b {
@@ -11752,7 +11752,7 @@ button.mat-ct:hover {
 }
 .rep-etapa {
   flex: none;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: color-mix(in srgb, var(--tono) 72%, var(--ink));
   background: color-mix(in srgb, var(--tono) 14%, var(--surface));
@@ -11777,7 +11777,7 @@ button.mat-ct:hover {
 /* ===== Publicado: los últimos 30 días a la vista + «Todo lo publicado» ===== */
 .pub-hist-btn small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-soft);
   margin-top: 2px;
@@ -11819,7 +11819,7 @@ button.mat-ct:hover {
   margin: 10px 0 4px;
   padding: 6px 0;
   background: var(--surface);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #2e9e8f;
@@ -11869,7 +11869,7 @@ button.mat-ct:hover {
 .pub-hist-vis {
   grid-column: 3;
   grid-row: 1;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 99px;
@@ -11954,7 +11954,7 @@ button.mat-ct:hover {
   align-items: center;
   gap: 3px;
   width: fit-content;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
   line-height: 1.3;
@@ -11966,7 +11966,7 @@ button.mat-ct:hover {
   white-space: nowrap;
 }
 .tipo-sticker > span {
-  font-size: 10px;
+  font-size: 12px;
   filter: saturate(0.7);
 }
 :root[data-theme="dark"] .tipo-sticker {
@@ -12006,7 +12006,7 @@ button.mat-ct:hover {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   padding: 3px 9px;
@@ -12044,7 +12044,7 @@ button.mat-ct:hover {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--ink-soft);
@@ -12386,7 +12386,7 @@ button.bdato:hover {
 .anillo b {
   grid-area: 1/1;
   font-family: var(--texto);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -12716,7 +12716,7 @@ button.bdato:hover {
   height: 25px;
 }
 .burb.chica .burb-n {
-  font-size: 11px;
+  font-size: 12px;
 }
 .burb.chica b {
   font-size: 15px;
@@ -13140,7 +13140,7 @@ button.bdato:hover {
 }
 .tpz {
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 3px 5px 3px 3px;
 }
@@ -13854,10 +13854,10 @@ button.bdato:hover {
     flex: none;
   }
   .rep-hero .rep-bar-lbl {
-    font-size: 9px;
+    font-size: 12px;
   }
   .rep-hero .rep-bar-n {
-    font-size: 11px;
+    font-size: 12px;
   }
   .rep-hero .rep-chart {
     gap: 3px;
@@ -13890,4 +13890,270 @@ button.bdato:hover {
 }
 .rep-sf b {
   color: var(--ink);
+}
+
+/* ===== Lectura: contraste y tamaño ===== */
+:root {
+  --ok-tx: #17695d;
+}
+[data-theme="dark"] {
+  --ok-tx: #7fd8ca;
+}
+.rep-split .viva {
+  background: #1c7a6d;
+}
+[data-theme="dark"] .rep-eyebrow,
+[data-theme="dark"] .tct:hover .tct-ar,
+[data-theme="dark"] .tct.abierta .tct-ar {
+  color: #7cc2e6;
+}
+.tct-ar {
+  opacity: 0.75;
+}
+[data-theme="dark"] .eqc-n.cero {
+  color: #dbe4f3;
+}
+/* ===== Ficha: lo de una vez, plegado ===== */
+.mas-datos {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#panel .mas-datos > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.mas-datos > summary::-webkit-details-marker {
+  display: none;
+}
+.mas-datos > summary b {
+  flex: none;
+  color: var(--ink);
+  font-size: 14px;
+}
+.mas-res {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.mas-datos[open] .mas-res {
+  visibility: hidden;
+}
+.mas-datos > .acc-body {
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+/* ===== Revisión de a una ===== */
+.rv-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+.rv-cab p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+.rv-cab p b {
+  color: var(--ink);
+  font-family: var(--titulo);
+  font-size: 26px;
+}
+.rv-tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.rv-tipo {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 600 14px var(--texto);
+  cursor: pointer;
+}
+.rv-tipo b {
+  margin-left: 4px;
+  color: var(--ink);
+}
+.rv-tipo.on {
+  border-color: transparent;
+  background: var(--coto-blue);
+  color: #fff;
+}
+.rv-tipo.on b {
+  color: #fff;
+}
+.rv-carta {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgba(13, 42, 84, 0.1);
+}
+.rv-carta header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rv-carta h3 {
+  margin: 0;
+  font-size: 20px;
+  text-wrap: balance;
+}
+.rv-carta header span {
+  flex: none;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.rv-item {
+  margin: 20px 0;
+  animation: rv-entra 0.28s var(--ease-out);
+}
+@keyframes rv-entra {
+  from {
+    transform: translateX(18px);
+    opacity: 0;
+  }
+}
+.rv-item .par {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.rv-item .par-lado b {
+  font-size: 18px;
+}
+.rv-item .par-acc {
+  margin-top: 16px;
+  gap: 8px;
+}
+.rv-item .btn {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.rv-item .lnk {
+  border: 0;
+  gap: 10px 12px !important;
+}
+.rv-item .lnk > :first-child {
+  flex-basis: 100% !important;
+  font-size: 18px !important;
+  font-weight: 700;
+}
+.rv-ayuda {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.rv-ayuda summary {
+  width: fit-content;
+  color: var(--coto-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+[data-theme="dark"] .rv-ayuda summary {
+  color: #7cc2e6;
+}
+.rv-ayuda div {
+  margin-top: 8px;
+}
+.rv-carta footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.rv-lote {
+  margin-left: auto;
+}
+.rv-lote .btn {
+  margin: 0 !important;
+}
+.rv-lote .val-nota {
+  max-width: 420px;
+  margin: 8px 0 0 !important;
+}
+@media (max-width: 620px) {
+  .rv-tipos {
+    flex-wrap: nowrap;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rv-tipo {
+    flex: none;
+  }
+  .rv-carta {
+    padding: 18px 16px;
+  }
+  .rv-lote {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-item {
+    animation: none;
+  }
+}
+/* ===== Ficha: detalles de lectura ===== */
+.bridge > .btn {
+  align-self: flex-start;
+}
+#panel .tipo-pill {
+  color: color-mix(in srgb, var(--cat, var(--coto-blue)) 45%, var(--ink));
+}
+#panel .savestate.saved {
+  color: var(--ok-tx);
+}
+[data-theme="dark"] .eqo-sumar,
+[data-theme="dark"] .bridge-t {
+  color: #7cc2e6;
+}
+[data-theme="dark"] input,
+[data-theme="dark"] select {
+  color-scheme: dark;
+}
+@media (max-width: 620px) {
+  #panel .panel-head {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  #panel .panel-head > * {
+    width: 100%;
+  }
+  #panel .panel-headtop {
+    justify-content: flex-end;
+  }
+}
+.badge-cat {
+  color: color-mix(in srgb, var(--cat) 42%, var(--ink));
+}
+.tec-stat.tono-warn b {
+  color: color-mix(in srgb, var(--warn) 45%, var(--ink));
+}
+[data-theme="dark"] .tpz:hover,
+[data-theme="dark"] #panel .acc-ar {
+  color: #7cc2e6;
 }
