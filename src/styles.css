@@ -13875,3 +13875,19 @@ button.bdato:hover {
   :is(.tec-link, .falta-mas, .val-resto > summary, .rep-sinfecha .lnk-a, .carga-list .lnk-a, .lnk-a, .pb-panel-k, .rep-tab-k, .foot-pill) {
   color: #7cc2e6;
 }
+.rep-sf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.rep-sf b {
+  color: var(--ink);
+}

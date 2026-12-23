@@ -169,6 +169,100 @@ async function pruebaDosPersonas(browser, backend) {
   (await vivi.close(), await dami.close());
 }
 
+// Dos personas en la MISMA tarjeta: antes ganaba entera la última que guardaba.
+async function pruebaMismaTarjeta(browser, backend) {
+  console.log("\ndos personas en la misma tarjeta");
+  await backend.reset();
+  const vivi = await openClient(browser, backend.url, "Vivi"),
+    id = await vivi.evaluate(async () => {
+      const c = newCard("curso", "COMPARTIDA", { sectores: ["cajas"] });
+      c.checklist = ["uno", "dos", "tres"].map((t) => ({ id: "cl-" + t, text: t, done: false }));
+      (state.cards.push(c), touch());
+      await guardarAhora(false);
+      return c.id;
+    }),
+    dami = await openClient(browser, backend.url, "Dami");
+  await vivi.evaluate(async (id) => {
+    const c = state.cards.find((x) => x.id === id);
+    ((c.notas = "nota de Vivi"), (c.checklist[0].done = true), c.checklist.splice(1, 1));
+    c.comentarios.push({ id: "m1", ts: 1, autor: "Vivi", texto: "hola" });
+    touch();
+    await guardarAhora(false);
+  }, id);
+  await dami.evaluate(async (id) => {
+    const c = state.cards.find((x) => x.id === id);
+    ((c.titulo = "TÍTULO DE DAMI"), (c.checklist[2].done = true));
+    c.comentarios.push({ id: "m2", ts: 2, autor: "Dami", texto: "chau" });
+    touch();
+    await guardarAhora(false);
+  }, id);
+  const fin = backend.fila("coto").cards.find((c) => c.id === id);
+  (check("quedan el título de una y la nota de la otra", fin.titulo === "TÍTULO DE DAMI" && fin.notas === "nota de Vivi", fin),
+    check("quedan los mensajes de las dos", fin.comentarios.map((m) => m.id).join() === "m1,m2", fin.comentarios),
+    check(
+      "el checklist suma los tildes y respeta el ítem borrado",
+      fin.checklist.map((i) => i.text + i.done).join() === "unotrue,trestrue",
+      fin.checklist,
+    ));
+  // Lo que llegó de otra persona no se sella como propio.
+  const sello = await vivi.evaluate(async (id) => {
+    await mergeRemoteIntoState();
+    const a = state.cards.find((x) => x.id === id).updatedAt;
+    await new Promise((r) => setTimeout(r, 20));
+    touch();
+    return a === state.cards.find((x) => x.id === id).updatedAt;
+  }, id);
+  check("recibir un cambio ajeno no lo marca como edición propia", sello);
+  const juntos = await vivi.evaluate(() => {
+    const b = { id: "a", estado: "x", notas: "", updatedAt: 10 },
+      base = versionBase([b]);
+    const m = mergeCards(
+      [{ ...b, estado: "finalizado", publicadaEl: "2026-01-01", updatedAt: 20 }],
+      [{ ...b, estado: "en-revision", revisionDesde: "2026-01-02", notas: "n", updatedAt: 30 }],
+      {}, {}, base,
+    ).cards[0];
+    const vieja = mergeCards([{ ...b, notas: "mía", updatedAt: 20 }], [{ ...b, notas: "atrasada", updatedAt: 5 }], {}, {}, base).cards[0];
+    return { m, vieja: vieja.notas };
+  });
+  (check("la etapa y su fecha viajan juntas", juntos.m.estado === "en-revision" && !juntos.m.publicadaEl && juntos.m.notas === "n", juntos),
+    check("una copia atrasada no pisa lo nuevo", juntos.vieja === "mía", juntos));
+  (await vivi.close(), await dami.close());
+}
+
+// Los cursos del catálogo se cargan una vez: borrarlos o renombrarlos vale.
+async function pruebaCatalogo(browser, backend) {
+  console.log("\nel catálogo no vuelve solo");
+  await backend.reset();
+  let page = await openClient(browser, backend.url, "Dami");
+  const antes = await page.evaluate(async () => {
+    const [a, b] = state.cards.filter((c) => c.tipo === "curso" && c.publicado),
+      o = { a: a.titulo, b: b.titulo, n: state.cards.length };
+    (dropCards([a.id]), (b.titulo = "NOMBRE NUEVO"), touch());
+    await guardarAhora(false);
+    return o;
+  });
+  await page.close();
+  const ver = async () => {
+    const p = await openClient(browser, backend.url, "Dami"),
+      r = await p.evaluate((o) => ({ n: state.cards.length, vuelve: state.cards.some((c) => c.titulo === o.a || c.titulo === o.b) }), antes);
+    return (await p.close(), r);
+  };
+  let r = await ver();
+  check("un curso borrado o renombrado no reaparece", r.n === antes.n - 1 && !r.vuelve, r);
+  // Un tablero guardado por la versión anterior no trae la marca.
+  const doc = { ...backend.fila("coto") };
+  delete doc.catalogoVisto;
+  backend.ponerFila("coto", doc);
+  r = await ver();
+  check("tampoco en un tablero de antes de este cambio", r.n === antes.n - 1 && !r.vuelve, r);
+  // Y un curso que se agregue al catálogo más adelante sí entra.
+  const f = backend.fila("coto"),
+    nuevo = antes.a.trim().toLowerCase();
+  backend.ponerFila("coto", { ...f, catalogoVisto: f.catalogoVisto.filter((k) => k !== nuevo) });
+  r = await ver();
+  check("un curso nuevo del catálogo entra una vez", r.n === antes.n, r);
+}
+
 // --- la ventana entre editar y guardar ----------------------------------
 
 async function pruebaCarrera(browser, backend) {
@@ -816,6 +910,8 @@ const browser = await chromium.launch({ executablePath: CHROMIUM });
 try {
   (await pruebasDeMerge(browser, backend.url),
     await pruebaDosPersonas(browser, backend),
+    await pruebaMismaTarjeta(browser, backend),
+    await pruebaCatalogo(browser, backend),
     await pruebaCarrera(browser, backend),
     await pruebaCierre(browser, backend),
     await pruebaAvisoAlSalir(browser, backend),
