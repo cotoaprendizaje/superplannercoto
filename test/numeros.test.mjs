@@ -136,7 +136,7 @@ const rep = await page.evaluate(() => {
     return kpi ? +(kpi.querySelector(".kpi-num") || {}).textContent : null;
   };
   return {
-    esperandoEnPantalla: textoKpi("Esperando revisión"),
+    esperandoEnPantalla: textoKpi("Esperando aprobación"),
     esperandoEnPlanner: boardCards().filter((c) => c.estado === "en-revision").length,
     pendientesEnPantalla: textoKpi("Con portada o mosaico pendiente"),
     pendientesEnTecnico: state.tecnico.filter(tecFilaActiva).filter((f) => !f.portada || !f.mosaico).length,
@@ -147,7 +147,7 @@ const rep = await page.evaluate(() => {
   };
 });
 (check(
-  '"Esperando revisión" da lo mismo que la columna del Planner',
+  '"Esperando aprobación" da lo mismo que la columna del Planner',
   rep.esperandoEnPantalla === rep.esperandoEnPlanner,
   rep,
 ),

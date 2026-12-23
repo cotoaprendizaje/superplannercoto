@@ -154,8 +154,3 @@ unos 170—. Está compensado (mezcla por tarjeta según cuál sea más nueva,
 lápidas para los borrados, copia local antes de intentar la red) pero es un
 parche sobre una forma de guardar que aprieta más a medida que el tablero
 crece.
-
-**Que las pruebas frenen la publicación.** Corren en cada cambio y avisan, pero
-GitHub Pages publica por su cuenta al fusionar a `main` sin mirar si quedaron
-en rojo. Para que un rojo frene la publicación hay que pasar Pages a desplegar
-desde Actions, en la configuración del repositorio.

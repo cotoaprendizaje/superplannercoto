@@ -238,6 +238,7 @@
 
   function pintar() {
     var p = hay("evPastilla");
+    if (!p) return;
     document.body.classList.toggle("ev-abierta", abierto);
     if (!abierto) {
       p.className = "ev-pastilla cerrada";
