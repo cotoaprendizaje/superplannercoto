@@ -12160,28 +12160,6 @@ body {
   -webkit-mask: linear-gradient(90deg, transparent, #000 70%);
   mask: linear-gradient(90deg, transparent, #000 70%);
 }
-.banda-dona {
-  position: absolute;
-  right: 22%;
-  top: -96px;
-  width: 250px;
-  height: 250px;
-  opacity: 0.2;
-}
-.banda-dona circle {
-  transform-origin: 100px 100px;
-  transform: rotate(-90deg);
-}
-.entra .banda-dona circle {
-  animation: dona-arma 1s var(--ease-out) backwards;
-  animation-delay: calc(var(--i) * 80ms);
-}
-@keyframes dona-arma {
-  from {
-    transform: rotate(-250deg) scale(0.55);
-    opacity: 0;
-  }
-}
 .olas {
   position: absolute;
   left: 0;
@@ -13603,9 +13581,6 @@ button.bdato:hover {
   .b-plannerb .banda-lado {
     margin-right: 0;
   }
-  .banda-dona {
-    right: -60px;
-  }
   .pil {
     font-size: 17px;
   }
@@ -13666,10 +13641,6 @@ button.bdato:hover {
 }
 .pend-fab b {
   color: #fff;
-}
-.banda-dona {
-  right: auto;
-  left: 47%;
 }
 .ini-pie.solo {
   grid-template-columns: 1fr;
