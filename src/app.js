@@ -5380,22 +5380,10 @@ function olasHTML() {
     "</div>"
   );
 }
-// La dona: seis tramos con los azules de la marca, que se arma al entrar.
-const DONA_COLORES = ["#ebf0ff", "#96a5be", "#4b8aaf", "#7cc2e6", "#96a5be", "#4b8aaf"];
-function donaMarcaHTML() {
-  return (
-    '<svg class="banda-dona" viewBox="0 0 200 200">' +
-    DONA_COLORES.map(
-      (c, i) =>
-        `<circle cx="100" cy="100" r="70" fill="none" stroke="${c}" stroke-width="34" pathLength="360" stroke-dasharray="54 306" stroke-dashoffset="${-i * 60}" style="--i:${i}"/>`,
-    ).join("") +
-    "</svg>"
-  );
-}
 const TRAMA_HTML =
   '<svg class="banda-trama"><defs><pattern id="trama" width="46" height="46" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="4.2" fill="none" stroke="#96a5be" stroke-width="1.2"/><circle cx="35" cy="35" r="1.8" fill="#4b8aaf"/></pattern></defs><rect width="100%" height="100%" fill="url(#trama)"/></svg>';
 function bandaHTML(o) {
-  return `<header class="banda ${o.clase || ""}"><div class="banda-fondo" aria-hidden="true">${TRAMA_HTML}${donaMarcaHTML()}${olasHTML()}</div><div class="banda-in"><div class="banda-tx view-head">${
+  return `<header class="banda ${o.clase || ""}"><div class="banda-fondo" aria-hidden="true">${TRAMA_HTML}${olasHTML()}</div><div class="banda-in"><div class="banda-tx view-head">${
     o.cuerpo || `<h2>${o.titulo}</h2><p>${o.sub}</p>`
   }</div>${o.lado ? `<div class="banda-lado">${o.lado}</div>` : ""}</div></header>`;
 }

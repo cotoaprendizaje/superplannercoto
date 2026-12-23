@@ -136,7 +136,12 @@ export function startFakeBackend(port = 8099) {
       const file = join(ROOT, rel);
       const body = await readFile(file);
       const ext = rel.slice(rel.lastIndexOf("."));
-      (res.setHeader("Content-Type", TYPES[ext] || "application/octet-stream"), res.end(body));
+      res.setHeader("Content-Type", TYPES[ext] || "application/octet-stream");
+      // La página de las pruebas no conoce la dirección de la base real: un
+      // pedido que salga mientras se recarga escapa a la intercepción.
+      if (rel.endsWith("index.html"))
+        return res.end(body.toString("utf8").replace(/supabaseUrl: "[^"]*"/, 'supabaseUrl: "https://base-de-prueba.supabase.co"'));
+      res.end(body);
     } catch {
       ((res.statusCode = 404), res.end("no está"));
     }
