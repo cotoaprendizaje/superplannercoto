@@ -804,7 +804,7 @@ console.log("\nla pestaña Revisión");
 const rev = await page.evaluate(() => {
   const c = newCard("libre", "TARJETA SIN FECHA DE FIN", {});
   ((c.estado = "en-desarrollo"), (c.fin = null), state.cards.push(c));
-  ((state.view = "tecnico"), (state.tecSubView = "revision"), render());
+  ((state.view = "tecnico"), (state.tecSubView = "revision"), (state.valModo = "lista"), render());
   return {
     pestaña: [...document.querySelectorAll(".mapa-sec")].map((x) => x.textContent.trim()),
     // El número de la pestaña y el del encabezado salen del mismo lugar: si
@@ -1157,7 +1157,7 @@ const pares = await page.evaluate(() => {
   check('"– 3" y "- Capítulo 3" se ofrecen como par a decidir', pares.parecido, pares),
   check("y un par ofrecido no se cuenta además como fila suelta", pares.noSeRepite, pares));
 
-await page.evaluate(() => ((state.tecSubView = "revision"), render()));
+await page.evaluate(() => ((state.tecSubView = "revision"), (state.valModo = "lista"), render()));
 await page.waitForTimeout(400);
 const revision = await page.evaluate(() => ({
   grupos: document.querySelectorAll(".val-grupo").length,
@@ -1184,6 +1184,34 @@ const descarte = await page.evaluate(() => ({
 (check("marcar «son distintos» queda guardado en la fila", descarte.guardado === 1, descarte),
   check("y ese par no vuelve a preguntarse", descarte.vuelve === false, descarte));
 
+// De a una: se ve una sola, se saltea, y al resolverla aparece la que sigue.
+const deAUna = await page.evaluate(async () => {
+  const r = {},
+    ver = () => document.querySelector(".rv-item").textContent,
+    tocar = (s) => document.querySelector(s).click();
+  ((state.valModo = "una"), render());
+  r.unaSola = document.querySelectorAll(".rv-item").length === 1 && document.querySelectorAll(".rv-item .par").length <= 1;
+  r.suma = [...document.querySelectorAll(".rv-tipo b")].reduce((n, b) => n + +b.textContent, 0) === valTotal();
+  const tipo = [...document.querySelectorAll(".rv-tipo")].find((b) => /sin curso en el Mapa/.test(b.textContent));
+  if (tipo) tipo.click();
+  const primera = ver();
+  tocar('[data-action="val:ir"][data-v="1"]');
+  r.saltea = ver() !== primera;
+  tocar('[data-action="val:ir"][data-v="-1"]');
+  r.vuelve = ver() === primera;
+  // Marcar un par como distinto lo resuelve: tiene que verse el que sigue.
+  [...document.querySelectorAll(".rv-tipo")].find((b) => /Se parecen/.test(b.textContent)).click();
+  const par = ver();
+  tocar('.rv-item [data-action="val:nopar"]');
+  r.avanza = ver() !== par;
+  state.valModo = "lista";
+  return r;
+});
+(check("Revisión muestra una cosa por vez", deAUna.unaSola, deAUna),
+  check("los tipos suman el total", deAUna.suma, deAUna),
+  check("se puede saltar y volver", deAUna.saltea && deAUna.vuelve, deAUna),
+  check("al resolver una aparece la siguiente", deAUna.avanza === true, deAUna));
+
 // Vincular el par exacto los une de verdad, por id y no por texto.
 const vinculado = await page.evaluate(() => {
   const x = valParesExactos().find((p) => p.fila.id === "zz-p2");
@@ -1191,6 +1219,31 @@ const vinculado = await page.evaluate(() => {
   return ((x.fila.cardId = x.card.id), parInvalidar(), { id: state.tecnico.find((f) => f.id === "zz-p2").cardId });
 });
 check("vincular un par lo deja unido por id", !!(vinculado && vinculado.id), vinculado);
+
+// ── Con teclado y con lector de pantalla ──────────────────────────────────
+console.log("\nsin mouse");
+await page.evaluate(() => ((state.view = "mapa"), (state.filters = {}), render()));
+await page.waitForTimeout(300);
+await page.locator(".curso[data-action]").first().focus();
+await page.keyboard.press("Enter");
+await page.waitForTimeout(500);
+const sinMouse = await page.evaluate(() => {
+  const p = document.querySelector("#panel"),
+    campos = [...p.querySelectorAll("input,select,textarea")],
+    mas = p.querySelector('[data-acc="mas"]');
+  return {
+    abre: p.classList.contains("open"),
+    sinNombre: campos.filter((c) => !c.getAttribute("aria-label") && !(c.labels || []).length).map((c) => c.outerHTML.slice(0, 90)),
+    aLaVista: campos.filter((c) => c.checkVisibility() && !c.closest(".chk")).length,
+    masCerrado: !!mas && !mas.open,
+    resumen: mas ? mas.querySelector(".mas-res").textContent : "",
+  };
+});
+(check("Enter sobre una tarjeta del Mapa la abre", sinMouse.abre, sinMouse),
+  check("todos los campos de la ficha dicen su nombre", !sinMouse.sinNombre.length, sinMouse),
+  check("la ficha arranca corta: lo demás está en «Más datos»", sinMouse.masCerrado && sinMouse.aLaVista <= 12, sinMouse),
+  check("y ese renglón dice qué hay adentro sin abrirlo", /·/.test(sinMouse.resumen), sinMouse));
+await page.evaluate(() => closePanel());
 
 // ── El comparador de nombres ──────────────────────────────────────────────
 // Esta batería existe por un error concreto: la primera versión tiraba los
@@ -2000,6 +2053,8 @@ const ordTrasMover = await ordTitulos('.kcol-body[data-estado="en-desarrollo"] .
 await page.evaluate(() => ((state.view = "plannerb"), render()));
 const ordEnB = await ordTitulos("#pb-en-desarrollo .pb-fila");
 // En el Planner B también se arrastra, y a otra etapa.
+// Las dos etapas tienen que entrar juntas en pantalla para el gesto de prueba.
+await page.setViewportSize({ width: 1400, height: 1500 });
 const filaRev = await page.evaluate(() => [...document.querySelectorAll("#pb-en-revision .pb-fila")].pop().dataset.id);
 await arrastrar('.pb-fila[data-id="' + idA + '"]', '.pb-fila[data-id="' + filaRev + '"]');
 await page.waitForTimeout(200);
@@ -2008,6 +2063,7 @@ const ordOtra = await page.evaluate((id) => {
   const filas = [...document.querySelectorAll("#pb-en-revision .pb-fila")].map((f) => f.dataset.id);
   return { estado: t.estado, primera: filas[filas.length - 2] === id, sort: state.sort };
 }, idA);
+await page.setViewportSize({ width: 1400, height: 950 });
 await page.evaluate(() => state.cards.filter((c) => /^ZZO /.test(c.titulo)).forEach((c) => (c.activo = false)));
 const orden = { ordInicial, colTitulos, ordTrasMover, ordEnB, ordOtra };
 check("cada columna arranca en orden alfabético", ordInicial.join() === "ZZO Árbol,ZZO Barco,ZZO Cigüeña" && colTitulos.every((t, i, l) => !i || l[i - 1].localeCompare(t, "es", { sensitivity: "base", numeric: true }) <= 0), orden);

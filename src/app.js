@@ -3602,11 +3602,12 @@ function progress(tarjeta) {
 // tocado a cada persona.
 function contrasteSobre(hex) {
   const val = hex.replace("#", ""),
-    r = parseInt(val.slice(0, 2), 16) / 255,
-    g = parseInt(val.slice(2, 4), 16) / 255,
-    b = parseInt(val.slice(4, 6), 16) / 255,
+    [r, g, b] = [0, 2, 4]
+      .map((i) => parseInt(val.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)),
     lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.6 ? "#1e2d46" : "#fff";
+  // El que más se lea de los dos: 0.026 es la luminancia del azul oscuro.
+  return (lum + 0.05) / 0.076 > 1.05 / (lum + 0.05) ? "#1e2d46" : "#fff";
 }
 function avatarHTML(id2, flag) {
   const miembro = member(id2);
@@ -10341,15 +10342,19 @@ function valTotal() {
 // alcanza para saber que eso ya está revisado. Antes las nueve secciones
 // ocupaban lo mismo estuvieran vacías o no, y encontrar las tres que tenían
 // trabajo costaba scrollear la pantalla entera.
-function valSeccion(titulo, n, itemsHTML, vacioMsg) {
-  if (!n) return '<div class="val-linea-ok">✓ <b>' + esc(titulo) + "</b> — " + esc(vacioMsg) + "</div>";
+function valSeccion(titulo, n, ayuda, items, vacio) {
+  return { titulo, n, ayuda, items, vacio };
+}
+function valSeccionHTML(x) {
+  if (!x.n) return '<div class="val-linea-ok">✓ <b>' + esc(x.titulo) + "</b> — " + esc(x.vacio) + "</div>";
   return (
     '<div class="rep-sec"><div class="rep-sec-h"><h3>' +
-    esc(titulo) +
+    esc(x.titulo) +
     '</h3><span class="rep-sec-sub">' +
-    n +
+    x.n +
     " en total</span></div>" +
-    itemsHTML +
+    x.ayuda +
+    valTandaHTML(x.items) +
     "</div>"
   );
 }
@@ -10358,15 +10363,18 @@ function valSeccion(titulo, n, itemsHTML, vacioMsg) {
 // así la pantalla se recorre de arriba abajo sin tener que acordarse de qué
 // significa cada título.
 function valGrupo(titulo, sub, n, secciones) {
+  return { titulo, sub, n, secciones };
+}
+function valGrupoHTML(g) {
   return (
     '<div class="val-grupo"><div class="val-grupo-h"><h2>' +
-    esc(titulo) +
+    esc(g.titulo) +
     "</h2>" +
-    (n ? '<span class="val-grupo-n">' + n + "</span>" : '<span class="val-grupo-n ok">✓</span>') +
+    (g.n ? '<span class="val-grupo-n">' + g.n + "</span>" : '<span class="val-grupo-n ok">✓</span>') +
     '<span class="val-grupo-sub">' +
-    esc(sub) +
+    esc(g.sub) +
     "</span></div>" +
-    secciones.join("") +
+    g.secciones.map(valSeccionHTML).join("") +
     "</div>"
   );
 }
@@ -10391,7 +10399,7 @@ function valTandaHTML(items) {
 function valListaHTML(items) {
   return '<div class="carga-list">' + items.join("") + "</div>";
 }
-function tecValidacionHTML() {
+function valGrupos() {
   const exactos = valParesExactos(),
     parecidos = valParesParecidos(),
     duplicados = valDuplicadosMapa(),
@@ -10405,16 +10413,8 @@ function tecValidacionHTML() {
     titulos = valTitulosDifieren(),
     contradiccion = valEstadoContradictorio(),
     nDup = duplicados.reduce((n, g) => n + (g.length - 1), 0),
-    nRep = repetidas.reduce((n, g) => n + (g.length - 1), 0),
-    total = valTotal();
-  return (
-    (total
-      ? '<div class="val-cab">⚠️ <b>' +
-        total +
-        "</b> cosa" +
-        (total === 1 ? "" : "s") +
-        " para revisar. Cada una se arregla acá mismo, sin salir de esta pantalla.</div>"
-      : '<div class="val-cab ok">✅ <b>Todo en orden.</b> No hay datos sueltos entre el Planner, el Mapa y Seguimiento técnico.</div>') +
+    nRep = repetidas.reduce((n, g) => n + (g.length - 1), 0);
+  return [
     valGrupo(
       "El mismo curso, cargado dos veces",
       "Lo que hace que el total de cursos dé distinto según dónde se mire.",
@@ -10430,8 +10430,8 @@ function tecValidacionHTML() {
               ? '<button class="btn btn-sm btn-primary" data-action="val:repararmapatodo" style="margin-bottom:8px">↩ Deshacer las ' +
                 deMas.length +
                 " de una vez</button>"
-              : "") +
-            deMas.map(valDeMasHTML).join(""),
+              : ""),
+          deMas.map(valDeMasHTML),
           "No hay tarjetas creadas de más en el Mapa.",
         ),
         valSeccion(
@@ -10439,8 +10439,8 @@ function tecValidacionHTML() {
           filasRepe.length,
           '<div class="val-ayuda"><b>Qué pasa:</b> el mismo curso tiene dos renglones en la grilla, con nombres distintos. Una de las dos está vacía — la abrió de más el botón de «crear filas en lote», porque el comparador de nombres no reconocía los números y no vio que ya existía.' +
             '<br><b>Qué hacer:</b> <b>Fusionar</b> deja una sola fila: la que tiene datos se queda con todo lo suyo, recibe lo que la otra tuviera y no ella, se lleva el vínculo con el Mapa, y la sobrante se borra. <b>No se pisa ningún dato.</b>' +
-            "<br>Solo se proponen pares donde una de las dos está vacía. Dos filas con datos que se parecen no se tocan: eso hay que mirarlo a mano.</div>" +
-            filasRepe.map(valRepetidaHTML).join(""),
+            "<br>Solo se proponen pares donde una de las dos está vacía. Dos filas con datos que se parecen no se tocan: eso hay que mirarlo a mano.</div>",
+          filasRepe.map(valRepetidaHTML),
           "Ningún curso tiene dos filas en la grilla.",
         ),
         valSeccion(
@@ -10450,7 +10450,8 @@ function tecValidacionHTML() {
             ? '<button class="btn btn-sm btn-primary" data-action="val:vincularexactos" style="margin-bottom:8px">🔗 Vincular los ' +
               exactos.length +
               " de una vez</button>"
-            : "") + valTandaHTML(exactos.map((x) => valParHTML(x, true))),
+            : ""),
+          exactos.map((x) => valParHTML(x, true)),
           "No queda ningún par con el mismo nombre sin vincular.",
         ),
         valSeccion(
@@ -10462,8 +10463,8 @@ function tecValidacionHTML() {
               ? '<button class="btn btn-sm btn-primary" data-action="val:vincularseguros" style="margin-bottom:8px">🔗 Unir los ' +
                 seguros.length +
                 " que no dejan dudas</button><div class=\"val-nota\" style=\"display:block;margin-bottom:10px\">Son los que van arriba: un nombre está contenido en el otro, sin ninguna palabra propia de por medio.</div>"
-              : "") +
-            valTandaHTML(parecidos.map((x) => valParHTML(x, false))),
+              : ""),
+          parecidos.map((x) => valParHTML(x, false)),
           "Ningún par quedó en duda.",
         ),
         valSeccion(
@@ -10473,7 +10474,7 @@ function tecValidacionHTML() {
             ? '<button class="btn btn-sm" data-action="val:limpiarduplicados" style="margin-bottom:6px">🧹 Limpiar los ' +
               nDup +
               " duplicados (deja uno de cada grupo)</button>"
-            : "") +
+            : ""),
             duplicados
               .map((g) => {
                 const keeper = elegirParaMantener(g);
@@ -10499,14 +10500,13 @@ function tecValidacionHTML() {
                     ),
                   )
                 );
-              })
-              .join(""),
+              }),
           "No hay cursos activos con el mismo título repetido.",
         ),
         valSeccion(
           "Tarjetas del Planner con el mismo nombre",
           nRep,
-          '<div class="val-ayuda">Repetir un nombre puede estar bien —una reunión que pasa todas las semanas, por ejemplo—, así que acá no se borra nada solo. Las que figuran <b>vacías</b> son las que tienen pinta de haberse creado dos veces sin querer.</div>' +
+          '<div class="val-ayuda">Repetir un nombre puede estar bien —una reunión que pasa todas las semanas, por ejemplo—, así que acá no se borra nada solo. Las que figuran <b>vacías</b> son las que tienen pinta de haberse creado dos veces sin querer.</div>',
             repetidas
               .map(
                 (g) =>
@@ -10530,12 +10530,11 @@ function tecValidacionHTML() {
                         '" style="color:var(--bad)">🗑 Eliminar</button></div>',
                     ),
                   ),
-              )
-              .join(""),
+              ),
           "Ninguna tarjeta del Planner repite nombre.",
         ),
       ],
-    ) +
+    ),
     valGrupo(
       "Falta terminar de cargar",
       "Datos que el área ya decidió que van siempre, y todavía no están.",
@@ -10550,8 +10549,8 @@ function tecValidacionHTML() {
               ? '<button class="btn btn-sm btn-primary" data-action="val:crearfilas" style="margin-bottom:8px">+ Crear las ' +
                 sinTec.length +
                 " filas de una vez</button>"
-              : "") +
-            valListaHTML(
+              : ""),
+            (
               sinTec.map(
                 (x) =>
                   '<div class="lnk" style="flex-wrap:wrap;gap:4px 10px"><span class="lnk-a" data-action="card:open" data-id="' +
@@ -10563,7 +10562,7 @@ function tecValidacionHTML() {
                   '">🔎 Buscar fila</button><button class="btn btn-ghost btn-sm" data-action="tec:crearfila" data-id="' +
                   x.card.id +
                   '">+ Crear fila</button></div>',
-              ),
+              )
             ),
           "Todos los cursos activos tienen su fila en Técnico.",
         ),
@@ -10577,8 +10576,8 @@ function tecValidacionHTML() {
               ? '<button class="btn btn-sm btn-primary" data-action="val:crearcursos" style="margin-bottom:8px">+ Crear los ' +
                 valFilasSinCursoSeguras().length +
                 " cursos de una vez</button>"
-              : "") +
-            valListaHTML(
+              : ""),
+            (
               filasSueltas.map(
                 (f) =>
                   '<div class="lnk" style="flex-wrap:wrap;gap:4px 10px"><span style="flex:1;min-width:160px;font-size:13px">' +
@@ -10598,7 +10597,7 @@ function tecValidacionHTML() {
                       '">+ Crear el curso</button>'
                     : "") +
                   "</div>",
-              ),
+              )
             ),
           "Todas las filas vigentes de Técnico están vinculadas o coinciden con un curso del Mapa.",
         ),
@@ -10606,12 +10605,12 @@ function tecValidacionHTML() {
           "Fechas dudosas o faltantes",
           fechas.length,
           '<div class="val-ayuda"><b>Qué pasa:</b> es la fecha en que el curso se creó en Moodle. Sin ella el curso cuenta en todos los totales, pero no puede aparecer en ningún año ni mes de Reportes.' +
-            '<br><b>Qué hacer:</b> ponela acá mismo. Si es un curso viejo y nadie tiene el dato, <b>No la sé</b> deja de pedirla — es distinto de "todavía no la cargué" y queda anotado así.</div>' +
-            valFechasHTML(fechas),
+            '<br><b>Qué hacer:</b> ponela acá mismo. Si es un curso viejo y nadie tiene el dato, <b>No la sé</b> deja de pedirla — es distinto de "todavía no la cargué" y queda anotado así.</div>',
+            fechas.map((x) => valFechasHTML([x])),
           "Ninguna fecha pendiente de corregir.",
         ),
       ],
-    ) +
+    ),
     valGrupo(
       "Datos que se contradicen",
       "Los dos lados están cargados, pero no dicen lo mismo.",
@@ -10621,8 +10620,8 @@ function tecValidacionHTML() {
           "Títulos que no coinciden",
           titulos.length,
           '<div class="val-ayuda"><b>Qué pasa:</b> los dos lados son el mismo curso pero se llaman distinto, así que buscarlo por nombre da resultados diferentes según dónde mires.' +
-            '<br><b>Qué hacer:</b> elegí uno de los dos, o escribí el nombre que corresponda: el que quede se usa en los dos lados.</div>' +
-            valListaHTML(
+            '<br><b>Qué hacer:</b> elegí uno de los dos, o escribí el nombre que corresponda: el que quede se usa en los dos lados.</div>',
+            (
               titulos.map(
                 (x) =>
                   '<div class="lnk" style="flex-wrap:wrap;gap:6px 10px"><div style="flex:1;min-width:220px;font-size:12.5px"><b>Mapa:</b> ' +
@@ -10642,7 +10641,7 @@ function tecValidacionHTML() {
                   '" data-card="' +
                   x.card.id +
                   '">Copiar el del Mapa</button></div>',
-              ),
+              )
             ),
           "Los nombres coinciden en todas las filas vinculadas.",
         ),
@@ -10650,8 +10649,8 @@ function tecValidacionHTML() {
           "Activo en el Mapa pero marcado de baja en Técnico",
           contradiccion.length,
           '<div class="val-ayuda"><b>Qué pasa:</b> el Mapa lo cuenta como curso activo, pero el comentario de su fila en Técnico dice que está de baja. Nadie eligió todavía cuál de los dos tiene razón — la app venía deduciéndolo del texto del comentario.' +
-            '<br><b>Qué hacer:</b> elegí. Lo que marques queda explícito y no se vuelve a deducir de ningún texto. Desde ahora la vigencia la manda Técnico: lo que decidas acá se aplica también a la tarjeta del Mapa.</div>' +
-            valListaHTML(
+            '<br><b>Qué hacer:</b> elegí. Lo que marques queda explícito y no se vuelve a deducir de ningún texto. Desde ahora la vigencia la manda Técnico: lo que decidas acá se aplica también a la tarjeta del Mapa.</div>',
+            (
               contradiccion.map(
                 (x) =>
                   '<div class="lnk" style="flex-wrap:wrap;gap:4px 10px"><span class="lnk-a" data-action="card:open" data-id="' +
@@ -10665,13 +10664,55 @@ function tecValidacionHTML() {
                   '">✓ Está vigente</button><button class="btn btn-ghost btn-sm" data-action="val:darbaja" data-id="' +
                   x.fila.id +
                   '" style="color:var(--bad)">Dar de baja</button></div>',
-              ),
+              )
             ),
           "Sin contradicciones de estado.",
         ),
       ],
-    )
+    ),
+  ];
+}
+// Ciento once cosas juntas no se resuelven: se cierran. De a una se ve qué
+// pasa, se decide con un clic y aparece la siguiente. La lista completa queda
+// para quien quiera mirar todo junto.
+let valVista = { tipo: "", i: 0 };
+function valModo() {
+  return state.valModo === "lista" ? "lista" : "una";
+}
+function tecValidacionHTML() {
+  const total = valTotal(),
+    grupos = valGrupos(),
+    lista = valModo() === "lista";
+  if (!total && !lista)
+    return emptyState("✓", "Todo en orden", "No hay datos sueltos entre el Planner, el Mapa y Seguimiento técnico.");
+  return (
+    `<div class="rv-cab"><p><b>${total}</b> ${total === 1 ? "cosa" : "cosas"} para revisar</p><div class="conmuta chico" role="group" aria-label="Cómo verlas">` +
+    [["una", "De a una"], ["lista", "Todas"]]
+      .map(([k, n]) => `<button data-action="val:modo" data-v="${k}" class="${valModo() === k ? "on" : ""}" aria-pressed="${valModo() === k}">${n}</button>`)
+      .join("") +
+    "</div></div>" +
+    (lista ? grupos.map(valGrupoHTML).join("") : valDeAUnaHTML(grupos.flatMap((g) => g.secciones).filter((x) => x.n)))
   );
+}
+function valDeAUnaHTML(tipos) {
+  // Al resolver la última de un tipo se sigue sola con el que viene.
+  let sec = tipos.find((t) => t.titulo === valVista.tipo);
+  if (!sec) ((sec = tipos[0]), (valVista = { tipo: sec.titulo, i: 0 }));
+  const n = sec.items.length;
+  valVista.i = ((valVista.i % n) + n) % n;
+  const [, ayuda, lote] = /^(?:<div class="val-ayuda">([\s\S]*?)<\/div>)?([\s\S]*)$/.exec(sec.ayuda);
+  return `<div class="rv-tipos">${tipos
+    .map(
+      (t) =>
+        `<button class="rv-tipo${t === sec ? " on" : ""}" data-action="val:tipo" data-v="${esc(t.titulo)}" aria-pressed="${t === sec}">${esc(t.titulo)} <b>${t.n}</b></button>`,
+    )
+    .join("")}</div><section class="rv-carta"><header><h3>${esc(sec.titulo)}</h3><span aria-live="polite">${valVista.i + 1} de ${n}</span></header><div class="rv-item">${
+    sec.items[valVista.i]
+  }</div>${ayuda ? `<details class="rv-ayuda"><summary>¿Qué es esto y qué hago?</summary><div>${ayuda}</div></details>` : ""}<footer>${
+    n > 1
+      ? '<button class="btn" data-action="val:ir" data-v="-1">← Anterior</button><button class="btn" data-action="val:ir" data-v="1">Saltar por ahora →</button>'
+      : ""
+  }<span class="rv-lote">${lote}</span></footer></section>`;
 }
 // ===== Reportería =====
 // Todo lo que se cuenta acá sale de UN solo universo: los cursos activos del
@@ -13026,7 +13067,7 @@ function vinculosBlockHTML(tarjeta) {
       .join("") ||
       '<div style="font-size:12px;color:var(--ink-soft)">Sin vínculos. Sumá un curso o Edu Point del Mapa relacionado.</div>') +
     (disponibles.length
-      ? '\n    <select data-action-select="vinc:add" id="vincAdd" style="margin-top:6px"><option value="">+ Vincular curso / Edu Point…</option>' +
+      ? '\n    <select data-action-select="vinc:add" aria-label="Vincular un curso o Edu Point" id="vincAdd" style="margin-top:6px"><option value="">+ Vincular curso / Edu Point…</option>' +
         disponibles
           .slice(0, 60)
           .map((c) => '<option value="' + c.id + '">' + esc(c.titulo) + "</option>")
@@ -13060,7 +13101,7 @@ function vinculosHTML(tarjeta) {
     total = nVinculos + (tieneTec ? 1 : 0);
   return (
     '<details class="acc sec-acc" data-acc="vinculos" ' +
-    (total || sinTec ? "open" : "") +
+    (sinTec ? "open" : "") +
     '><summary class="sub">Vínculos · ' +
     total +
     '<span class="ring"></span><span class="acc-ar" title="Abrir o cerrar esta sección">▸</span></summary>\n        <div class="acc-body">\n    <div class="conx-block">' +
@@ -13209,17 +13250,36 @@ function pasosDe(txt) {
     .map((x) => x.trim())
     .filter(Boolean);
 }
-function pasoAprobacionHTML(tarjeta) {
+function proximoPasoHTML(tarjeta) {
   return (
-    '<div class="fld-row"><div class="fld"><label>Próximo paso</label><input data-field="proximoPaso" value="' +
+    '<div class="fld"><label>Próximo paso</label><input data-field="proximoPaso" value="' +
     esc(tarjeta.proximoPaso || "") +
-    '" placeholder="Ej: Validar guion → producir → publicar"><span class="fld-hint">Si son varios, separalos con →</span></div>' +
+    '" placeholder="Ej: Validar guion → producir → publicar"><span class="fld-hint">Si son varios, separalos con →</span></div>'
+  );
+}
+function aprobacionHTML(tarjeta) {
+  return (
     '<div class="fld"><label>Aprobación del sector</label><input data-field="aprobacion" value="' +
     esc(tarjeta.aprobacion || "") +
     '" placeholder="Quién aprueba (ej: Gustavo)"><label class="chk-inline"><input type="checkbox" data-field="aprobado"' +
     (tarjeta.aprobado ? " checked" : "") +
-    "> Ya aprobó</label></div></div>"
+    "> Ya aprobó</label></div>"
   );
+}
+// Lo que se completa una vez y después casi no se toca va plegado, pero el
+// renglón cerrado dice qué hay adentro: no hace falta abrirlo para saberlo.
+function masDatosResumen(tarjeta) {
+  const tipo = allTipos()[tarjeta.tipo] || {},
+    sec = (tarjeta.sectores || []).map((x) => sectorName(x) || x);
+  return [
+    tipo.nombre || tarjeta.tipo,
+    sec.length ? sec.slice(0, 2).join(", ") + (sec.length > 2 ? " +" + (sec.length - 2) : "") : "Sin sector",
+    herramientasDe(tarjeta).join(", "),
+    tarjeta.prioridad === "alta" ? "Prioridad alta" : "",
+    tarjeta.recurrencia && tarjeta.recurrencia !== "none" ? "Se repite" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 // Las tarjetas que se pueden recorrer con ‹ › desde el panel: las que están a
 // la vista en el Planner con los filtros puestos. Fuera del Planner (Mapa,
@@ -13306,13 +13366,15 @@ function renderPanel() {
           item.id +
           '"><span class="chk-grip" draggable="true" title="Arrastrá para reordenar (o Alt+↑/↓ desde el texto)">⠿</span><input type="checkbox" ' +
           (item.done ? "checked" : "") +
-          ' data-action="cl:toggle" data-cl="' +
+          ' aria-label="Hecho: ' +
+          esc(item.text) +
+          '" data-action="cl:toggle" data-cl="' +
           item.id +
           '"><input class="chk-text ' +
           (item.done ? "done" : "") +
           '" value="' +
           esc(item.text) +
-          '" data-field="cl:' +
+          '" aria-label="Ítem del checklist" data-field="cl:' +
           item.id +
           '"><span class="chk-del" data-action="cl:del" data-cl="' +
           item.id +
@@ -13458,7 +13520,7 @@ function renderPanel() {
     ultimoTocadoHTML(tarjeta) +
     '</div>\n        <input class="chk-text" style="font-size:18px;font-weight:700;font-family:var(--titulo);width:100%;margin-top:4px" placeholder="Ej: Cajas – Apertura del sector" value="' +
     esc(tarjeta.titulo) +
-    '" data-field="titulo">\n      </div>\n      <div class="panel-headtop">' +
+    '" aria-label="Título de la tarjeta" data-field="titulo">\n      </div>\n      <div class="panel-headtop">' +
     panelNavHTML(tarjeta) +
     savestateHTML() +
     (state.view !== "kanban" && state.view !== "plannerb" && !inInventory(tarjeta)
@@ -13476,27 +13538,17 @@ function renderPanel() {
     // es lo primero que se completa al crear algo.
     '\n      <details class="acc sec-acc" data-acc="datos" open><summary class="sub">Datos<span class="ring"></span><span class="acc-ar" title="Abrir o cerrar esta sección">▸</span></summary>\n        <div class="acc-body">\n      ' +
     rolesHTML(tarjeta) +
-    '<div class="fld-row">\n        <div class="fld"><label>Tipo</label><select data-field="tipo">' +
-    txt +
-    '</select></div>\n        <div class="fld"><label title="Estado del proyecto en el Planner — no confundir con el estado libre de Seguimiento técnico ni con el estado operativo de la Ficha técnica">Estado ⓘ</label><select data-field="estado">' +
+    '<div class="fld-row"><div class="fld"><label title="Estado del proyecto en el Planner — no confundir con el estado libre de Seguimiento técnico ni con el estado operativo de la Ficha técnica">Estado ⓘ</label><select data-field="estado">' +
     txt2 +
-    '</select></div>\n      </div>\n' +
-    herramientasFldHTML(tarjeta) +
-    pasoAprobacionHTML(tarjeta) +
-    '\n      <div class="fld-row">\n        <div class="fld"><label>Inicio</label><input type="date" value="' +
-    (tarjeta.inicio || "") +
-    '" data-field="inicio">' +
-    datePresetsHTML("inicio") +
-    '</div>\n        <div class="fld"><label>Fin (nuestro equipo) ' +
+    '</select></div><div class="fld"><label>Fin (nuestro equipo) ' +
     (vencida ? '· <span style="color:var(--bad)">vencida</span>' : "") +
     '</label><input type="date" value="' +
     (tarjeta.fin || "") +
     '" data-field="fin">' +
     datePresetsHTML("fin") +
-    "</div>\n      </div>\n      " +
-    // Una tarjeta sin fecha de fin no aparece en Calendario ni en Timeline.
-    // No es un error —hay tareas sin fecha— pero desaparecía en silencio: se
-    // la buscaba en el Calendario y no estaba, sin ninguna pista de por qué.
+    "</div></div>" +
+    // Sin fecha de fin desaparecía en silencio de «Lo que viene», sin ninguna
+    // pista de por qué.
     (tarjeta.fin
       ? ""
       : '<div class="aviso-sinfecha">📅 Sin fecha de fin, no se sabe <b>cuándo sale</b>: esta tarjeta no aparece en «Lo que viene» ni en Reportes.</div>') +
@@ -13510,14 +13562,31 @@ function renderPanel() {
           : " (última vez que pasó por revisión)") +
         "</div>"
       : "") +
-    '\n      <div class="fld-row"><div class="fld"><label>Prioridad</label><select data-field="prioridad"><option value="normal" ' +
+    // Quién aprueba importa mientras se espera la aprobación; antes, no.
+    (tarjeta.estado === "en-revision"
+      ? '<div class="fld-row">' + aprobacionHTML(tarjeta) + proximoPasoHTML(tarjeta) + "</div>"
+      : proximoPasoHTML(tarjeta)) +
+    '<details class="acc mas-datos" data-acc="mas"><summary><b>Más datos</b><span class="mas-res">' +
+    esc(masDatosResumen(tarjeta)) +
+    '</span><span class="acc-ar" title="Abrir o cerrar esta sección">▸</span></summary><div class="acc-body">' +
+    '<div class="fld-row"><div class="fld"><label>Tipo</label><select data-field="tipo">' +
+    txt +
+    '</select></div><div class="fld"><label>Prioridad</label><select data-field="prioridad"><option value="normal" ' +
     (tarjeta.prioridad === "normal" ? "selected" : "") +
     '>Normal</option><option value="alta" ' +
     (tarjeta.prioridad === "alta" ? "selected" : "") +
-    ">Alta</option></select></div>" +
+    ">Alta</option></select></div></div>" +
+    sectorPicker(tarjeta) +
+    herramientasFldHTML(tarjeta) +
+    '<div class="fld-row"><div class="fld"><label>Inicio</label><input type="date" value="' +
+    (tarjeta.inicio || "") +
+    '" data-field="inicio">' +
+    datePresetsHTML("inicio") +
     "</div>" +
     html2 +
-    sectorPicker(tarjeta) +
+    "</div>" +
+    (tarjeta.estado === "en-revision" ? "" : aprobacionHTML(tarjeta)) +
+    "</div></details>" +
     '\n        </div></details>\n\n      ' +
     // El aviso de publicar (en producción / publicado / de baja) va después
     // de Datos: es lo último que se hace con una tarjeta, no lo primero.
@@ -14546,6 +14615,15 @@ document.addEventListener("click", (ev) => {
       render();
       break;
     }
+    case "val:modo":
+      ((state.valModo = el.dataset.v), render());
+      break;
+    case "val:tipo":
+      ((valVista = { tipo: el.dataset.v, i: 0 }), render());
+      break;
+    case "val:ir":
+      ((valVista.i += +el.dataset.v), render());
+      break;
     case "tec:linksuggest": {
       const filaSug = state.tecnico.find((f) => f.id === el.dataset.fila);
       if (filaSug) ((filaSug.cardId = el.dataset.card), touchTecnico(), render());
@@ -16511,7 +16589,7 @@ function showBanner() {
       '<button class="btn btn-sm" data-action="local:subir" style="margin-left:6px">Subir al backend</button></div>';
   else if (val === "supabase")
     val2 =
-      '<div class="note" style="background:var(--ok-soft);border-color:color-mix(in srgb, var(--ok) 40%, transparent);color:var(--ok)">🟢 <b>Equipo conectado</b> Lo que carga cada uno lo ven todos. <span id="syncAgo" class="sync-ago"></span></div>';
+      '<div class="note" style="background:var(--ok-soft);border-color:color-mix(in srgb, var(--ok) 40%, transparent);color:var(--ok-tx)">🟢 <b>Equipo conectado</b> Lo que carga cada uno lo ven todos. <span id="syncAgo" class="sync-ago"></span></div>';
   else {
     if (val === "error")
       val2 =
@@ -16864,7 +16942,7 @@ function mensajesHTML(tarjeta) {
           : "") +
         hilo +
         "</div>"
-      : '<div class="acc-vacio">Todavía nadie dejó un mensaje en esta tarjeta.</div>') +
+      : "") +
     // El campo para escribir va abajo del hilo, como en cualquier chat.
     '<div class="msg-nuevo"><textarea id="cmtInput" rows="1" placeholder="Dejale un mensaje al equipo… @nombre para mencionar"></textarea>' +
     '<button class="btn btn-sm btn-primary" data-action="cmt:add" title="Ctrl + Enter">Enviar</button></div>' +
@@ -18463,6 +18541,39 @@ function resetSeedRun() {
     render(),
     flash("🧹 Planner vacío · catálogo cargado en el Mapa"));
 }
+// Todo lo que se toca con el mouse se tiene que poder usar con el teclado y
+// decir su nombre a un lector de pantalla. En vez de repetirlo en cada pedazo
+// de pantalla, se completa acá sobre lo que se va dibujando.
+const NATIVOS = "button,a[href],input,select,textarea,summary,label,option";
+function hacerAccesible(raiz) {
+  const todos = (sel) => [...(raiz.matches(sel) ? [raiz] : []), ...raiz.querySelectorAll(sel)];
+  todos("[data-action]:not([tabindex])").forEach((el) => {
+    if (el.matches(NATIVOS + ",.overlay,.modal-wrap")) return;
+    el.tabIndex = 0;
+    if (!el.hasAttribute("role") && !el.querySelector(NATIVOS + ",[data-action]")) el.setAttribute("role", "button");
+    if (/^[✕×]$/.test(el.textContent.trim()) && !el.hasAttribute("aria-label"))
+      el.setAttribute("aria-label", el.title || "Quitar");
+  });
+  todos("input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])").forEach((el) => {
+    // el.labels recorre el documento entero cada vez: con la grilla de Técnico
+    // abierta sumaba casi un segundo. Solo hace falta si el campo tiene id.
+    if (el.closest("label") || (el.id && el.labels.length)) return;
+    const fld = el.closest(".fld"),
+      label = fld && fld.querySelector("label"),
+      nombre = (label && label.textContent.replace("ⓘ", "")) || el.title || el.placeholder;
+    if (nombre && nombre.trim()) el.setAttribute("aria-label", nombre.trim());
+  });
+}
+new MutationObserver((cambios) =>
+  cambios.forEach((c) => c.addedNodes.forEach((n) => n.nodeType === 1 && n.isConnected && hacerAccesible(n))),
+).observe(document.body, { childList: true, subtree: true });
+hacerAccesible(document.body);
+document.addEventListener("keydown", (ev) => {
+  const el = ev.target;
+  if ((ev.key !== "Enter" && ev.key !== " ") || ev.defaultPrevented) return;
+  if (!el.matches || !el.matches("[data-action][tabindex]") || el.matches(NATIVOS)) return;
+  (ev.preventDefault(), el.click());
+});
 document.addEventListener("keydown", (ev) => {
   const txt = (ev.target.tagName || "").toLowerCase();
   if (txt === "input" || txt === "textarea" || txt === "select" || ev.target.isContentEditable) return;
