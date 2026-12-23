@@ -4038,8 +4038,17 @@ function stampEditedCards() {
   }
 }
 function rememberFingerprints(cards) {
-  savedFingerprints = new Map(cards.map((c) => [c.id, cardFingerprint(c)]));
+  ((savedFingerprints = new Map(cards.map((c) => [c.id, cardFingerprint(c)]))), (baseCards = versionBase(cards)));
 }
+// La última versión de cada tarjeta (o fila) que se sabe que está en la base.
+// Comparar contra ella es lo que permite saber QUÉ campo cambió cada persona, y
+// no solo quién guardó último.
+function versionBase(lista) {
+  return new Map(lista.map((c) => [c.id, { fp: cardFingerprint(c), ts: c.updatedAt || 0 }]));
+}
+let baseCards = new Map(),
+  baseTec = new Map(),
+  baseEdu = new Map();
 function dropCards(ids) {
   const gone = new Set(ids),
     now = Date.now();
@@ -4062,7 +4071,7 @@ function stampEditedTecnico() {
   }
 }
 function rememberFingerprintsTec(filas) {
-  savedFingerprintsTec = new Map(filas.map((f) => [f.id, cardFingerprint(f)]));
+  ((savedFingerprintsTec = new Map(filas.map((f) => [f.id, cardFingerprint(f)]))), (baseTec = versionBase(filas)));
 }
 function dropTecnico(id) {
   const now = Date.now();
@@ -4083,7 +4092,7 @@ function stampEditedEduArchivo() {
   }
 }
 function rememberFingerprintsEdu(lista) {
-  savedFingerprintsEdu = new Map(lista.map((r) => [r.id, cardFingerprint(r)]));
+  ((savedFingerprintsEdu = new Map(lista.map((r) => [r.id, cardFingerprint(r)]))), (baseEdu = versionBase(lista)));
 }
 function dropEduArchivo(id) {
   const now = Date.now();
@@ -4097,11 +4106,80 @@ function pruneTombstones(deleted) {
   for (const id in deleted) if (deleted[id] > cutoff) out[id] = deleted[id];
   return out;
 }
-function mergeCards(localCards, remoteCards, localDeleted, remoteDeleted) {
+// Campos que solo tienen sentido juntos: si las dos personas tocaron el grupo,
+// se toma entero de una. Mezclarlos dejaría, por ejemplo, una tarjeta "En test"
+// con la fecha de publicada de la otra.
+const CAMPOS_JUNTOS = [
+  ["estado", "publicadaEl", "revisionDesde", "publicado", "publicadoEl", "enActualizacion", "quedaEnTablero"],
+  ["responsable", "asignados"],
+  ["activo", "bajaEl"],
+];
+const esObjeto = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+// Un valor que cambió de los dos lados. Las listas (mensajes, checklist,
+// enlaces, sectores) conservan lo que agregó cada uno; los objetos se mezclan
+// por dentro; en lo demás gana la edición más nueva.
+function mezclarValor(base, local, remoto, ganaLocal) {
+  const j = JSON.stringify;
+  if (j(local) === j(remoto) || j(remoto) === j(base)) return local;
+  if (j(local) === j(base)) return remoto;
+  if (Array.isArray(local) && Array.isArray(remoto)) return mezclarLista(Array.isArray(base) ? base : [], local, remoto, ganaLocal);
+  if (esObjeto(local) && esObjeto(remoto)) return mezclarCampos(esObjeto(base) ? base : {}, local, remoto, ganaLocal);
+  return ganaLocal ? local : remoto;
+}
+function mezclarLista(base, local, remoto, ganaLocal) {
+  const clave = (x) => (esObjeto(x) && x.id ? "id:" + x.id : JSON.stringify(x)),
+    mapa = (l) => new Map(l.map((x) => [clave(x), x])),
+    b = mapa(base),
+    l = mapa(local),
+    r = mapa(remoto),
+    out = [];
+  new Set([...(ganaLocal ? l : r).keys(), ...(ganaLocal ? r : l).keys()]).forEach((k) => {
+    if (l.has(k) && r.has(k)) return out.push(mezclarValor(b.get(k), l.get(k), r.get(k), ganaLocal));
+    const queda = l.has(k) ? l.get(k) : r.get(k);
+    // Está de un solo lado: o lo agregó esa persona, o la otra lo borró. Se va
+    // solo si ya existía y quien lo conserva no lo tocó.
+    if (!b.has(k) || JSON.stringify(b.get(k)) !== JSON.stringify(queda)) out.push(queda);
+  });
+  return out.length && out.every((x) => esObjeto(x) && x.ts) ? out.sort((x, y) => x.ts - y.ts) : out;
+}
+function mezclarCampos(base, local, remoto, ganaLocal) {
+  const out = {},
+    j = JSON.stringify,
+    poner = (k, v) => v !== undefined && (out[k] = v);
+  new Set([...Object.keys(local), ...Object.keys(remoto)]).forEach((k) => {
+    const grupo = CAMPOS_JUNTOS.find((g) => g.includes(k));
+    if (!grupo) return poner(k, mezclarValor(base[k], local[k], remoto[k], ganaLocal));
+    const cambio = (x) => grupo.some((c) => j(x[c]) !== j(base[c])),
+      deLocal = cambio(local) && (ganaLocal || !cambio(remoto));
+    poner(k, (deLocal ? local : remoto)[k]);
+  });
+  return out;
+}
+// Las dos versiones de una misma tarjeta. Sin una edición propia pendiente
+// alcanza con la más nueva; con ediciones de los dos lados se combinan, así el
+// título que cambió una persona no se lleva puesta la nota que escribió otra.
+function combinarEdiciones(local, remoto, base) {
+  const tl = local.updatedAt || 0,
+    tr = remoto.updatedAt || 0,
+    fl = cardFingerprint(local);
+  if (!base || fl === base.fp || fl === cardFingerprint(remoto)) return tl >= tr ? local : remoto;
+  // Lo de la base no es más nuevo que lo que ya conocíamos: vale lo propio.
+  if (tr > base.ts) {
+    const { updatedAt: _l, ...l } = local,
+      { updatedAt: _r, ...r } = remoto,
+      junta = mezclarCampos(JSON.parse(base.fp), l, r, tl >= tr);
+    // Sobre el mismo objeto: la ficha abierta sigue apuntando a él.
+    Object.keys(l).forEach((k) => k in junta || delete local[k]);
+    Object.assign(local, junta);
+  }
+  if (tl <= tr) local.updatedAt = tr + 1;
+  return local;
+}
+function mergeCards(localCards, remoteCards, localDeleted, remoteDeleted, base) {
   const byId = new Map(remoteCards.map((c) => [c.id, c]));
   for (const local of localCards) {
     const remote = byId.get(local.id);
-    if (!remote || (local.updatedAt || 0) >= (remote.updatedAt || 0)) byId.set(local.id, local);
+    byId.set(local.id, remote ? combinarEdiciones(local, remote, base && base.get(local.id)) : local);
   }
   const deleted = Object.assign({}, remoteDeleted);
   for (const id in localDeleted) deleted[id] = Math.max(deleted[id] || 0, localDeleted[id]);
@@ -4169,6 +4247,7 @@ function docSnapshot() {
     cotofrase: state.cotofrase,
     deleted: state.deleted,
     ultimoExport: state.ultimoExport,
+    catalogoVisto: state.catalogoVisto,
   };
 }
 // Seguimiento técnico vive en su propia fila del backend (ver TEC_FILA):
@@ -4257,8 +4336,15 @@ async function mergeRemoteIntoState() {
   if (!remote || !Array.isArray(remote.cards)) return [];
   if (remote.rev) revConocida = remote.rev;
   const before = new Map(state.cards.map((c) => [c.id, cardFingerprint(c)])),
-    merged = mergeCards(state.cards, remote.cards, state.deleted, remote.deleted || {});
+    base = versionBase(remote.cards),
+    merged = mergeCards(state.cards, remote.cards, state.deleted, remote.deleted || {}, baseCards);
   ((state.cards = merged.cards), (state.deleted = merged.deleted));
+  // Lo que llegó de otra persona no es una edición propia: sin anotarlo, el
+  // guardado siguiente lo sellaba con la hora de acá y le ganaba a lo que esa
+  // persona hubiera cambiado después.
+  (rememberFingerprints(state.cards), (baseCards = base));
+  if (Array.isArray(remote.catalogoVisto))
+    state.catalogoVisto = [...new Set([...(state.catalogoVisto || []), ...remote.catalogoVisto])];
   if (remote.templates) state.customTpl = Object.assign({}, remote.templates, state.customTpl);
   if (!localManda) {
     aplicarSectores(remote.sectores);
@@ -4369,7 +4455,8 @@ async function guardarAhora(urgente) {
       console.error("No se pudieron guardar las fotos de portada:", e);
     }
   }
-  const doc = docSnapshot();
+  const doc = docSnapshot(),
+    escrito = versionBase(doc.cards);
   // La copia local va primero: si el backend falla, el trabajo igual quedó
   // en algún lado y se puede restaurar.
   saveBackup(doc, urgente);
@@ -4387,7 +4474,7 @@ async function guardarAhora(urgente) {
     // próximo polling no vuelva a bajar el documento entero por nuestro propio
     // guardado.
     const revEscrita = await Store.save(doc, urgente);
-    (rememberFingerprints(state.cards), revEscrita && (revConocida = revEscrita), (localManda = false));
+    ((baseCards = escrito), revEscrita && (revConocida = revEscrita), (localManda = false));
     ((state.saveError = false), (state.connOk = true), (guardadoPendiente = false), (state.lastSyncTs = Date.now()));
   } catch (err) {
     (console.error("No se pudo guardar:", err), (state.saveError = true), saveBackup(doc, true));
@@ -4695,9 +4782,8 @@ function newCard(txt, txt2, obj) {
     },
     obj || {},
   );
-  // Si nace ya publicada (ingesta de catálogo), no hay otra fecha real de
-  // publicación disponible más que "hoy, que es cuando entró al sistema".
-  if (nueva.publicado && !nueva.publicadoEl) nueva.publicadoEl = nueva.creadoEl;
+  // Si nace ya publicada (viene del catálogo o de una fila de Técnico) no se le
+  // inventa fecha: el día en que entró a la app no es el día en que se publicó.
   if (nueva.estado === "finalizado" && !nueva.publicado && !nueva.publicadaEl) nueva.publicadaEl = todayISO();
   return nueva;
 }
@@ -4924,6 +5010,27 @@ function backfillCatalogoImages() {
 // (en la columna que tuviera su estado, típicamente "En revisión") — como
 // si hubiera que seguir trabajándolo. Dado de baja es un archivo, no una
 // vuelta al tablero: solo se consulta desde el Mapa, en su propia sección.
+// El catálogo original se carga una sola vez por curso. Antes se comparaba por
+// título en cada arranque, y todo lo que no aparecía se volvía a sumar: un curso
+// borrado revivía y uno renombrado quedaba duplicado. Ahora el tablero recuerda
+// qué cursos ya recibió, y solo entra el que se agregue nuevo al catálogo.
+const claveCatalogo = (curso) =>
+  String(curso.titulo || "")
+    .trim()
+    .toLowerCase();
+function sumarCatalogo() {
+  const claves = CURSOS.map(claveCatalogo),
+    titulos = new Set(state.cards.filter(isCurso).map(claveCatalogo));
+  let vistos = state.catalogoVisto;
+  // Tablero de antes de esta marca: si ya tiene buena parte del catálogo, lo
+  // que le falta es porque alguien lo borró o le cambió el nombre.
+  if (!Array.isArray(vistos)) vistos = claves.filter((k) => titulos.has(k)).length * 2 >= claves.length ? claves : [];
+  const ya = new Set(vistos),
+    n = ingestCatalogo(CURSOS.filter((c) => !ya.has(claveCatalogo(c))), {}),
+    antes = (state.catalogoVisto || []).length;
+  state.catalogoVisto = [...new Set([...vistos, ...claves])];
+  return n + (state.catalogoVisto.length !== antes ? 1 : 0);
+}
 function boardCards() {
   return state.cards.filter((tarjeta) => !isInventory(tarjeta) && tarjeta.activo !== false);
 }
@@ -7061,8 +7168,8 @@ function mapaRecientesTope() {
 }
 function mapaRecientesHTML(lista) {
   const ult = lista
-    .map((c) => ({ c, f: fechaPublicacionCard(c) }))
-    .filter((x) => x.f)
+    .map((c) => ({ c, f: fechaPublicacionCard(c) || String((c.catalogo || {}).anio || "").trim() }))
+    .filter((x) => /^\d{4}/.test(x.f))
     // Un curso de 2014 al que se le selló la fecha hace poco no es una novedad:
     // si su ficha dice un año anterior, manda el de la ficha.
     .map((x) => {
@@ -10598,7 +10705,7 @@ function tecNuevaFilaPara(tarjeta) {
     id: uid(),
     categoria: (tarjeta.sectores || [])[0] ? sectorName(tarjeta.sectores[0]) || "" : "",
     curso: tarjeta.titulo,
-    publicacion: tarjeta.publicadoEl || "",
+    publicacion: selloPublicacion(tarjeta) || "",
     scorm: "",
     mail: "",
     portada: false,
@@ -10628,7 +10735,15 @@ function tecAutoVincular(tarjeta) {
 function fechaPublicacionCard(tarjeta) {
   const fila = tecFilaParaCard(tarjeta);
   if (fila && fila.publicacion && !tecFechaMala(fila.publicacion)) return fila.publicacion;
-  return tarjeta.publicadoEl || null;
+  return selloPublicacion(tarjeta);
+}
+// El sello propio de la tarjeta, si es real. Las que entraron ya publicadas lo
+// recibían con el día de la carga, y Reportes contaba el catálogo entero como
+// publicado ese día. Se reconocen porque nadie las publicó desde acá.
+function selloPublicacion(tarjeta) {
+  const f = tarjeta.publicadoEl || null;
+  if (!f || f !== tarjeta.creadoEl || tarjeta.quedaEnTablero) return f;
+  return (tarjeta.actividad || []).some((a) => /^publicó al inventario/.test(a.texto || "")) ? f : null;
 }
 function repCursosActivos() {
   return state.cards.filter((c) => c.tipo === "curso" && inInventory(c));
@@ -10918,8 +11033,18 @@ function repChartHTML() {
     }));
   return (
     repAnioChipsHTML() +
-    repBarsHTML(bars, "No hay publicaciones con fecha registrada en " + anio + ".", true)
+    repBarsHTML(bars, "No hay publicaciones con fecha registrada en " + anio + ".", true) +
+    repAvisoSinFechaHTML()
   );
+}
+// Los que no entran en ningún mes, dichos al pie: si no, el número del año
+// parece bajo y nadie sabe por qué.
+function repAvisoSinFechaHTML() {
+  const n = repCursosActivos().filter((c) => !fechaPublicacionCard(c)).length;
+  if (!n) return "";
+  return `<p class="rep-sf"><span><b>${n}</b> ${
+    n === 1 ? "curso no tiene" : "cursos no tienen"
+  } fecha de publicación cargada, así que no ${n === 1 ? "cuenta" : "cuentan"} en ningún mes. Se carga en Técnico.</span><button class="btn btn-sm" data-action="rep:anio" data-anio="sf">Ver cuáles</button></p>`;
 }
 // El histórico completo: TODOS los cursos activos cuentan acá, tengan o no
 // fecha conocida — los que no la tienen van a su propia barra "S/F" en vez
@@ -11186,7 +11311,7 @@ function repFrases() {
   lista.push(
     delMes
       ? { n: delMes, txt: "curso" + (delMes === 1 ? "" : "s") + " publicado" + (delMes === 1 ? "" : "s") + " en " + repMesNombre(hoy), tono: "ok" }
-      : { n: 0, txt: "cursos publicados en " + repMesNombre(hoy) + " — el mes recién arranca", tono: "neutro" },
+      : { n: 0, txt: "cursos publicados en " + repMesNombre(hoy) + (new Date().getDate() <= 7 ? " — el mes recién arranca" : " con fecha cargada"), tono: "neutro" },
   );
   lista.push({
     n: delAnio,
@@ -13669,8 +13794,12 @@ async function guardarTecnicoAhora() {
     try {
       const remote = await Store.remote(TEC_FILA);
       if (remote && Array.isArray(remote.tecnico)) {
-        const merged = mergeCards(state.tecnico, remote.tecnico, state.deletedTecnico, remote.deletedTecnico || {});
+        stampEditedTecnico();
+        const base = versionBase(remote.tecnico),
+          merged = mergeCards(state.tecnico, remote.tecnico, state.deletedTecnico, remote.deletedTecnico || {}, baseTec);
         ((state.tecnico = merged.cards),
+          rememberFingerprintsTec(state.tecnico),
+          (baseTec = base),
           (state.deletedTecnico = merged.deleted),
           (state.moodle = moodleMasNuevo(state.moodle, remote.moodle)));
       }
@@ -13680,7 +13809,8 @@ async function guardarTecnicoAhora() {
     }
   }
   try {
-    (await Store.save(docSnapshotTecnico(), false, TEC_FILA), rememberFingerprintsTec(state.tecnico));
+    const escrito = versionBase(state.tecnico);
+    (await Store.save(docSnapshotTecnico(), false, TEC_FILA), (baseTec = escrito));
   } catch (err) {
     console.error("No se pudo guardar Seguimiento técnico:", err);
     noSeGuardo("en Técnico", () => (tecSaveTimer = setTimeout(guardarTecnicoAhora, 15000)));
@@ -13694,8 +13824,12 @@ async function refreshTecnicoFromRemote() {
   try {
     const remote = await Store.remote(TEC_FILA);
     if (remote && Array.isArray(remote.tecnico)) {
-      const merged = mergeCards(state.tecnico, remote.tecnico, state.deletedTecnico, remote.deletedTecnico || {});
+      stampEditedTecnico();
+        const base = versionBase(remote.tecnico),
+          merged = mergeCards(state.tecnico, remote.tecnico, state.deletedTecnico, remote.deletedTecnico || {}, baseTec);
       ((state.tecnico = merged.cards),
+        rememberFingerprintsTec(state.tecnico),
+        (baseTec = base),
         (state.deletedTecnico = merged.deleted),
         (state.moodle = moodleMasNuevo(state.moodle, remote.moodle)));
       if (state.view === "tecnico") renderTecList();
@@ -13711,15 +13845,20 @@ async function guardarEduArchivoAhora() {
     try {
       const remote = await Store.remote(EDU_FILA);
       if (remote && Array.isArray(remote.eduArchivo)) {
-        const merged = mergeCards(state.eduArchivo, remote.eduArchivo, state.deletedEduArchivo, remote.deletedEduArchivo || {});
-        ((state.eduArchivo = merged.cards), (state.deletedEduArchivo = merged.deleted));
+        stampEditedEduArchivo();
+        const base = versionBase(remote.eduArchivo),
+          merged = mergeCards(state.eduArchivo, remote.eduArchivo, state.deletedEduArchivo, remote.deletedEduArchivo || {}, baseEdu);
+        ((state.eduArchivo = merged.cards),
+          rememberFingerprintsEdu(state.eduArchivo),
+          (baseEdu = base), (state.deletedEduArchivo = merged.deleted));
       }
     } catch (e) {
       return noSeGuardo("en Archivos Edu Point", () => (eduSaveTimer = setTimeout(guardarEduArchivoAhora, 15000)));
     }
   }
   try {
-    (await Store.save(docSnapshotEduArchivo(), false, EDU_FILA), rememberFingerprintsEdu(state.eduArchivo));
+    const escrito = versionBase(state.eduArchivo);
+    (await Store.save(docSnapshotEduArchivo(), false, EDU_FILA), (baseEdu = escrito));
   } catch (err) {
     console.error("No se pudo guardar Archivos Edu Point:", err);
     noSeGuardo("en Archivos Edu Point", () => (eduSaveTimer = setTimeout(guardarEduArchivoAhora, 15000)));
@@ -13730,8 +13869,10 @@ async function refreshEduArchivoFromRemote() {
   try {
     const remote = await Store.remote(EDU_FILA);
     if (remote && Array.isArray(remote.eduArchivo)) {
-      const merged = mergeCards(state.eduArchivo, remote.eduArchivo, state.deletedEduArchivo, remote.deletedEduArchivo || {});
-      ((state.eduArchivo = merged.cards), (state.deletedEduArchivo = merged.deleted));
+      stampEditedEduArchivo();
+        const base = versionBase(remote.eduArchivo),
+          merged = mergeCards(state.eduArchivo, remote.eduArchivo, state.deletedEduArchivo, remote.deletedEduArchivo || {}, baseEdu);
+      ((state.eduArchivo = merged.cards), rememberFingerprintsEdu(state.eduArchivo), (baseEdu = base), (state.deletedEduArchivo = merged.deleted));
       if (state.view === "tecnico") render();
     }
   } catch (e) {}
@@ -15032,7 +15173,7 @@ document.addEventListener("click", (ev) => {
           // Se rellena solo la primera vez: una actualización posterior
           // (curso:republicar) no debe correr la fecha de la primera
           // publicación, que es la que le importa a Reportería.
-          publicadoEl: val22.publicadoEl || todayISO(),
+          publicadoEl: selloPublicacion(val22) || todayISO(),
         }),
         // Conecta con Técnico en el momento en vez de dejarlo para que
         // Validación lo señale después — así un curso nuevo nunca queda
@@ -18387,6 +18528,7 @@ async function boot() {
   (gateModo(await sesionValida()), gateOcupado(false), $("#gate").classList.remove("hidden"));
 }
 async function arrancarApp() {
+  let porGuardar = false;
   $("#app").classList.remove("hidden");
   // Fotos de portada: se bajan de su propia fila y ANTES que el tablero. El
   // orden importa: el arranque puede terminar guardando (ver más abajo), y si
@@ -18419,30 +18561,10 @@ async function arrancarApp() {
       if (typeof tarjeta.ultimoExport === "number") state.ultimoExport = tarjeta.ultimoExport;
       ensureFraseDay();
       (ensureTeam(), injectSectorStyles());
-      // ingestCatalogo() con replace:false es no-destructivo: solo agrega los
-      // títulos del catálogo que todavía no existen como curso. Antes esto
-      // solo corría si el inventario estaba vacío, así que un tablero real
-      // con apenas un par de cursos de ejemplo nunca llegaba a sumar el
-      // resto del catálogo — quedaba "atascado" para siempre. Corriéndolo
-      // siempre, cada título faltante se suma solo, sin duplicar ni pisar
-      // nada de lo que ya está cargado.
-      if (CURSOS.length) {
-        const val = ingestCatalogo(CURSOS, {}) + backfillCatalogoImages();
-        if (val > 0)
-          try {
-            // Este guardado escribe directo, sin pasar por guardarAhora(), así
-            // que tiene que sacar las fotos a mano igual que él. Sin esto el
-            // documento del tablero volvía a engordar en cada arranque:
-            // backfillCatalogoImages() rellena catalogo.imagen con el base64
-            // del catálogo justamente porque el guardado anterior lo dejó
-            // vacío, y guardar state.cards crudo lo devolvía a la fila del
-            // tablero — 1,4 MB que el polling después arrastra para siempre.
-            // Es la fuga que agotó la cuota de salida del proyecto anterior.
-            if (fotosLeidas && sacarFotosDeLasTarjetas()) await Store.save(docSnapshotFotos(), false, FOTOS_FILA);
-            const revEscrita = await Store.save(docSnapshot());
-            if (revEscrita) revConocida = revEscrita;
-          } catch (err) {}
-      }
+      // Lo que se sume se guarda más abajo por el camino de siempre, que
+      // primero lee lo que haya en la base y saca las fotos del documento.
+      if (Array.isArray(tarjeta.catalogoVisto)) state.catalogoVisto = tarjeta.catalogoVisto;
+      if (CURSOS.length) porGuardar = sumarCatalogo() + backfillCatalogoImages() > 0;
     } else {
       // Primer arranque contra un backend vacío. Este guardado escribe directo
       // (no pasa por guardarAhora), así que tiene que sacar las fotos a mano:
@@ -18450,7 +18572,7 @@ async function arrancarApp() {
       // el polling las arrastra para siempre.
       (ensureFraseDay(),
         (state.cards = seedCards()),
-        ingestCatalogo(CURSOS, {}),
+        sumarCatalogo(),
         sacarFotosDeLasTarjetas(),
         await Store.save(docSnapshotFotos(), false, FOTOS_FILA),
         (revConocida =
@@ -18460,6 +18582,7 @@ async function arrancarApp() {
             sectores: SECTORES,
             team: TEAM,
             cotofrase: state.cotofrase,
+            catalogoVisto: state.catalogoVisto,
           })) || null));
     }
   } catch (err2) {
@@ -18538,7 +18661,7 @@ async function arrancarApp() {
   // El banner se armó unas líneas antes, cuando todavía no se sabía quién
   // había entrado: se rehace ahora para que el aviso de cuenta aparezca.
   showBanner();
-  if (migrarEtapasViejas() + normalizarEquipos() + asentarFechasPublicado()) (touch(), render());
+  if (migrarEtapasViejas() + normalizarEquipos() + asentarFechasPublicado() || porGuardar) (touch(), render());
   pedirPerfilSiFalta();
   chatArrancar();
   consultarRespaldoAuto();

@@ -174,6 +174,22 @@ check(
   sinFecha,
 );
 
+// El día en que el catálogo entró a la app no es una fecha de publicación.
+const carga = await page.evaluate(() => {
+  const hoy = todayISO(),
+    c = newCard("curso", "ZZ del catálogo", { publicado: true, estado: "en-revision" }),
+    nace = c.publicadoEl;
+  c.publicadoEl = c.creadoEl = hoy; // como quedaron las que ya están cargadas
+  state.cards.push(c);
+  const vieja = fechaPublicacionCard(c);
+  c.quedaEnTablero = true; // publicada desde acá el mismo día en que se creó
+  const real = fechaPublicacionCard(c);
+  state.cards.pop();
+  return { nace, vieja, real, hoy };
+});
+(check("un curso del catálogo no se cuenta como publicado el día de la carga", !carga.nace && carga.vieja === null, carga),
+  check("uno publicado desde acá conserva su fecha", carga.real === carga.hoy, carga));
+
 // El año que se mira manda: sobre el gráfico y sobre lo que se exporta.
 console.log("\nel año elegido");
 const anio = await page.evaluate(() => {
