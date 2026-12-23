@@ -3,14 +3,13 @@
    - Estáticos (fuentes, logos, iconos): cache-first (rápido; rara vez cambian).
    - Datos en vivo (*.supabase.co): siempre red, nunca caché.
    Subí una versión nueva del sitio y, al recargar, el HTML se actualiza solo. */
-const CACHE = 'cotonetes-forever-v2';
+const CACHE = 'cotonetes-forever-v3';
+// Las fuentes van adentro del index.html. Un solo archivo que no exista acá
+// hace fallar la lista entera, y la app deja de abrir sin conexión.
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './assets/logo-coto.png', './assets/logo-aprendizaje.png',
-  './assets/icon-192.png', './assets/icon-512.png',
-  './assets/fonts/Faible-Black.woff2', './assets/fonts/Faible-Medium.woff2',
-  './assets/fonts/Roboto-Bold.woff2', './assets/fonts/Roboto-Italic.woff2',
-  './assets/fonts/Roboto-Medium.woff2', './assets/fonts/Roboto-Regular.woff2'
+  './assets/icon-192.png', './assets/icon-512.png'
 ];
 
 self.addEventListener('install', e => {

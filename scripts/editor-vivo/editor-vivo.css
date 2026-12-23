@@ -279,40 +279,10 @@ body.ev-senalando .ev * {
   transform-origin: 0 0;
   background: #fff;
 }
-/* La pastilla ocupa la esquina del globito del chat: el chat sube un poco. */
-body.ev-activo .chat-fab {
-  bottom: 84px;
-}
-body.ev-activo .chat-panel {
-  bottom: 150px;
-  height: min(520px, calc(100vh - 200px));
-}
-/* Con la pastilla abierta, el chat se corre a su derecha. */
-body.ev-activo.ev-abierta .chat-fab {
-  left: 306px;
-  bottom: 22px;
-}
-body.ev-activo.ev-abierta .chat-panel {
-  left: 306px;
-  bottom: 88px;
-}
 @media (max-width: 760px) {
-  body.ev-activo.ev-abierta .chat-fab {
-    left: 16px;
-  }
-  body.ev-activo.ev-abierta .chat-panel {
-    left: 8px;
-  }
   .ev-pastilla {
     left: 12px;
-    bottom: calc(158px + env(safe-area-inset-bottom));
-  }
-  body.ev-activo .chat-fab {
-    bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-  body.ev-activo .chat-panel {
-    bottom: calc(86px + env(safe-area-inset-bottom));
-    height: calc(100vh - 170px);
+    bottom: calc(22px + env(safe-area-inset-bottom));
   }
 }
 @media print {

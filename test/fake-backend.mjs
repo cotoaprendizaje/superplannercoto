@@ -23,6 +23,7 @@ export function startFakeBackend(port = 8099) {
   // ("coto"), así que este mock ya no puede asumir una sola fila global.
   const rows = new Map();
   let writes = 0;
+  let lecturaCaida = () => false; // simula que la base no deja leer una fila
   // Cuentas de mentira para probar el ingreso. La app ya no entra con un
   // nombre: pide mail y contraseña contra /auth/v1/token, igual que Supabase.
   const CLAVE_OK = "Cotonetes2026";
@@ -68,6 +69,13 @@ export function startFakeBackend(port = 8099) {
       });
     }
 
+    if (url.pathname === "/auth/v1/logout") {
+      const token = String(req.headers.authorization || "").replace(/^Bearer /, ""),
+        email = tokens.get(token);
+      for (const [t, e] of tokens) if (e === email) tokens.delete(t);
+      return ((res.statusCode = 204), res.end());
+    }
+
     if (url.pathname.startsWith("/rest/v1/")) {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "application/json");
@@ -77,6 +85,8 @@ export function startFakeBackend(port = 8099) {
         ((res.statusCode = 401), res.end(JSON.stringify({ message: "JWT expired" })));
         return;
       }
+      if (req.method === "GET" && lecturaCaida(url.searchParams.get("id")?.replace(/^eq\./, "")))
+        return ((res.statusCode = 503), res.end("{}"));
       if (req.method === "GET") {
         const id = url.searchParams.get("id")?.replace(/^eq\./, "");
         const row = id ? rows.get(id) : null;
@@ -144,6 +154,10 @@ export function startFakeBackend(port = 8099) {
         exigirSesion: (flag) => (exigirSesion = flag !== false),
         vidaToken: (seg) => (vidaToken = seg),
         vencerTodo: () => tokens.clear(),
+        vigentes: () => tokens.size,
+        fila: (id) => rows.get(id),
+        ponerFila: (id, data) => rows.set(id, data),
+        caeLectura: (fn) => (lecturaCaida = fn || (() => false)),
         stop: () => new Promise((r) => server.close(r)),
       }),
     );

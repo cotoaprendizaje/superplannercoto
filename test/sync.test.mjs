@@ -754,6 +754,61 @@ async function pruebaRespaldoCifrado(browser, backend) {
   await page.close();
 }
 
+// Si la base no deja leer pero sí escribir (un corte a medias), guardar a
+// ciegas reemplazaba el documento entero y borraba lo que cargó otra persona.
+async function pruebaLecturaCaida(browser, backend) {
+  console.log("\nla base no deja leer: no se escribe encima del trabajo de otro");
+  await backend.reset();
+  const page = await openClient(browser, backend.url, "Vivi");
+  await page.waitForTimeout(800);
+  await page.evaluate(() => (touchTecnico(), guardarAhora(false)));
+  await page.waitForTimeout(900);
+
+  // Otra persona suma una tarjeta y una fila mientras acá se corta la lectura.
+  const sello = Date.now(),
+    tablero = backend.fila("coto"),
+    tec = backend.fila("coto-tecnico");
+  backend.ponerFila("coto", { ...tablero, rev: "ajeno1", cards: [...tablero.cards, { ...tablero.cards[0], id: "ajena", titulo: "De otra persona", updatedAt: sello }] });
+  backend.ponerFila("coto-tecnico", { ...tec, rev: "ajeno2", tecnico: [...tec.tecnico, { ...tec.tecnico[0], id: "filaAjena", curso: "Fila ajena", updatedAt: sello }] });
+  backend.caeLectura(() => true);
+  const enCorte = await page.evaluate(async () => {
+    state.cards[0].titulo = "Editada en el corte";
+    state.tecnico[0].curso = "Curso en el corte";
+    await guardarAhora(false);
+    await guardarTecnicoAhora();
+    clearTimeout(tecSaveTimer);
+    return { aviso: !!document.querySelector("#saveWarn"), flash: document.querySelector("#flash").textContent };
+  });
+  const quedo = () => ({
+    ajena: backend.fila("coto").cards.some((c) => c.id === "ajena"),
+    fila: backend.fila("coto-tecnico").tecnico.some((f) => f.id === "filaAjena"),
+    mia: backend.fila("coto").cards.some((c) => c.titulo === "Editada en el corte"),
+    miFila: backend.fila("coto-tecnico").tecnico.some((f) => f.curso === "Curso en el corte"),
+  });
+  const durante = quedo();
+  check("sin poder leer, no se pisa lo que cargó otra persona", durante.ajena && durante.fila && !durante.mia, durante);
+  check("y avisa que todavía no se guardó, también en Técnico", enCorte.aviso && /Técnico/.test(enCorte.flash), enCorte);
+  backend.caeLectura(null);
+  await page.evaluate(async () => (await guardarAhora(false), await guardarTecnicoAhora()));
+  const despues = quedo();
+  check("al volver la conexión quedan los dos trabajos", despues.ajena && despues.fila && despues.mia && despues.miFila, despues);
+  await page.close();
+
+  // Portadas: abrir sin poder leerlas no puede terminar pisándolas.
+  const id = backend.fila("coto").cards.find((c) => (c.catalogo || {}).bajada)?.id || tablero.cards[0].id,
+    propia = "data:image/png;base64,PROPIA";
+  backend.ponerFila("coto-fotos", { rev: "f1", fotos: { ...(backend.fila("coto-fotos") || {}).fotos, [id]: propia } });
+  backend.caeLectura((fila) => fila === "coto-fotos");
+  const otra = await openClient(browser, backend.url, "Dami");
+  await otra.waitForTimeout(800);
+  await otra.evaluate(() => ((state.cards[0].notas = "x"), (fotosPendientes = true), guardarAhora(false)));
+  check("una portada propia no se pisa si al abrir no se pudo leer", backend.fila("coto-fotos").fotos[id] === propia);
+  backend.caeLectura(null);
+  await otra.evaluate(() => ((state.cards[0].notas = "y"), touch(), guardarAhora(false)));
+  check("y vuelve a verse apenas se puede leer", (await otra.evaluate((i) => state.fotos[i], id)) === propia);
+  await otra.close();
+}
+
 // --- corrida ------------------------------------------------------------
 
 const backend = await startFakeBackend();
@@ -769,7 +824,8 @@ try {
     await pruebaFrasesSinRepetir(browser, backend.url),
     await pruebaDosTirandoALaVez(browser, backend),
     await pruebaImportarBorra(browser, backend),
-    await pruebaRespaldoCifrado(browser, backend));
+    await pruebaRespaldoCifrado(browser, backend),
+    await pruebaLecturaCaida(browser, backend));
 } finally {
   (await browser.close(), await backend.stop());
 }

@@ -429,6 +429,26 @@ const pestanas = await page.evaluate(() => [...document.querySelectorAll(".mapa-
 (check("la pestaña Validación ya no está en la navegación", !pestanas.some((t) => /Validaci/i.test(t)), pestanas),
   check("y está la de Métodos de matriculación", pestanas.some((t) => /matriculaci/i.test(t)), pestanas));
 
+// Arranca con las categorías cerradas: cada una dice cómo viene y se abre sola.
+const cats = await page.evaluate(() => {
+  ((state.tecAbiertas = []), (state.tecFiltAbiertos = false), render());
+  const cab = document.querySelectorAll(".tcat").length,
+    renglones = document.querySelectorAll(".tct").length,
+    embudos = [...document.querySelectorAll(".tbar-f")].filter((b) => b.offsetParent).length;
+  document.querySelector(".tec-cat-b").click();
+  const abiertas = document.querySelectorAll(".tcat.abierta").length,
+    dentro = document.querySelectorAll(".tcat.abierta .tct").length,
+    dice = parseInt(document.querySelector(".tcat.abierta .tec-cat-n").textContent, 10);
+  ((state.tecFiltro = "a"), render());
+  const conBusqueda = document.querySelectorAll(".tct").length,
+    hallados = tecRows().length;
+  ((state.tecFiltro = ""), (state.tecAbiertas = ["*"]), (state.tecFiltAbiertos = true), render());
+  return { cab, renglones, embudos, abiertas, dentro, dice, conBusqueda, hallados };
+});
+(check("Técnico arranca con las categorías cerradas y los filtros guardados", cats.cab > 1 && cats.renglones === 0 && cats.embudos === 0, cats),
+  check("al tocar una categoría se abre solo esa, con los cursos que dice", cats.abiertas === 1 && cats.dentro === cats.dice && cats.dice > 0, cats),
+  check("y con una búsqueda se abren solas", cats.conBusqueda === cats.hallados && cats.hallados > 0, cats));
+
 // Técnico dejó de ser una planilla incrustada: cada curso es una tarjeta de
 // la página, como las del Mapa, y no queda ni una tabla ni scroll de costado.
 const lista = await page.evaluate(() => ({
@@ -1631,6 +1651,49 @@ await page.waitForTimeout(300);
 const mdlRepM = await page.evaluate(() => (document.querySelector(".rep-mdl") || {}).textContent || "");
 check("Reportes muestra los presenciales en su propia línea", /1\s*presenciales/.test(mdlRepM) && /3\s*e-learning/.test(mdlRepM), mdlRepM);
 await page.evaluate(() => ((state.view = "tecnico"), render()));
+
+// ── El rediseño: navegación, Mapa y Reportes ──
+const red = await page.evaluate(() => {
+  const o = {};
+  o.tabs = [...document.querySelectorAll(".tab[data-view]")].map((t) => t.dataset.view);
+  ((state.view = "calendario"), render());
+  o.pausada = state.view;
+  ((state.view = "kanban"), render());
+  const btn = document.querySelector('[data-action="planner:vista"][data-v="plannerb"]');
+  if (btn) btn.click();
+  o.lista = state.view;
+  document.querySelector('.tab[data-view="mapa"]').click();
+  document.querySelector('.tab[data-view="kanban"]').click();
+  o.recuerda = state.view;
+  document.querySelector('[data-action="planner:vista"][data-v="kanban"]').click();
+  ((state.filters.sector = ""), (state.view = "mapa"), render());
+  const b = document.querySelector('[data-action="mapa:bubble"]');
+  o.burbuja = parseInt(b.querySelector("b").textContent, 10);
+  b.click();
+  o.cursos = document.querySelectorAll(".view .cursos-grid > article").length;
+  ((state.filters.sector = ""), (state.view = "reportes"), render());
+  o.mes = document.querySelector(".rep-hero h3").textContent;
+  document.querySelector('[data-action="rep:graf"][data-g="anios"]').click();
+  o.anios = document.querySelector(".rep-hero h3").textContent;
+  o.graficos = document.querySelectorAll(".rep-hero .rep-chart").length;
+  ((state.repGraf = "meses"), render());
+  return o;
+});
+(check("Calendario y Timeline salieron de la navegación", red.tabs.join() === "inicio,kanban,mapa,tecnico,reportes", red),
+  check("y si algo los pide, no queda una pantalla vacía", red.pausada === "kanban" || red.pausada === "inicio" || red.pausada === "plannerb", red),
+  check("el Planner cambia entre Columnas y Lista, y recuerda la elegida", red.lista === "plannerb" && red.recuerda === "plannerb", red),
+  check("cada burbuja del Mapa dice los mismos contenidos que se ven al entrar", red.burbuja > 0 && red.burbuja === red.cursos, red),
+  check("Reportes tiene un solo gráfico, por mes o histórico", /por mes/.test(red.mes) && /todos los años/.test(red.anios) && red.graficos === 1, red));
+
+// Un enlace que no es una dirección web no llega a la pantalla.
+const enlaces = await page.evaluate(() => [
+  urlSegura("javascript:alert(1)"),
+  urlSegura(" JaVaScript:alert(1)"),
+  urlSegura("data:text/html,x"),
+  urlSegura("https://moodle.ejemplo.com/c?id=1"),
+  urlSegura("moodle.ejemplo.com/c"),
+]);
+check("los enlaces solo pueden ser direcciones web", enlaces.join("|") === "|||https://moodle.ejemplo.com/c?id=1|https://moodle.ejemplo.com/c", enlaces);
 
 // ── Planner B, el 1 y el 2, y los perfiles ──
 console.log("\nplanner B, el 1 y el 2, perfiles");
